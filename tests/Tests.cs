@@ -106,6 +106,24 @@ namespace SwarlexBatteryTests
         static void Atk()
         {
             int[] v; string why;
+            // Darmoshark M3 V2 (Realtek): frames laid out as the vendor's web driver reads them, the report id first
+            var rtv = new byte[64]; rtv[0] = 0xB5; rtv[1] = 0x02; rtv[2] = 0x03; rtv[3] = 0x00;
+            Equal(3, Hid.DmsRtVersion(rtv), "darmoshark realtek: version 3 read from [2] << 8 | [1]");
+            rtv[3] = 0x01; Equal(0x0103, Hid.DmsRtVersion(rtv), "darmoshark realtek: the version's high byte is [2]");
+            rtv[1] = 0x05; Equal(0, Hid.DmsRtVersion(rtv), "darmoshark realtek: another command's answer is no version");
+            // the base info request per version, as the driver's four protocol classes send it
+            Func<int, string> req = n => { var q = Hid.DmsRtBaseRequest(n); return q == null ? "none" : q[0].ToString("X2") + " " + q[1].ToString("X2"); };
+            Check(req(1) == "B5 05" && req(2) == "B3 05" && req(3) == "B3 06" && req(4) == "B3 06" && req(0) == "none" && req(5) == "none",
+                  "darmoshark realtek: v1 0xB5 [5], v2 0xB3 [5], v3 and v4 0xB3 [6], nothing for other versions");
+            var rtb = new byte[64]; rtb[0] = 0xB5; rtb[1] = 0x05; rtb[20] = 0x80 | 72;
+            var rtp = Hid.DmsRtBattery(rtb);
+            Check(rtp != null && rtp[0] == 72 && rtp[1] == 1, "darmoshark realtek: [19] bit 7 = charging, bits 0-6 = 72 %");
+            rtb[1] = 0x06; rtb[20] = 35; rtp = Hid.DmsRtBattery(rtb);
+            Check(rtp != null && rtp[0] == 35 && rtp[1] == 0, "darmoshark realtek: the 0x06 answer, on battery 35 %");
+            rtb[20] = 0; Check(Hid.DmsRtBattery(rtb) == null, "darmoshark realtek: level 0 is no reading");
+            rtb[20] = 101; Check(Hid.DmsRtBattery(rtb) == null, "darmoshark realtek: a level over 100 is no reading");
+            rtb[1] = 0x02; rtb[20] = 50; Check(Hid.DmsRtBattery(rtb) == null, "darmoshark realtek: not a base info answer");
+
             // VXE MAD 8K receiver (373B:1040), from a diagnostics report: 95 %, on battery, 4097 / 4092 mV
             Equal(1, Hid.AtkParse(Hex("08 04 00 00 00 02 5F 00 10 01 00 00 00 00 00 00 D7"), out v, out why), "atk: real reply accepted");
             Check(v != null && v[0] == 95 && v[1] == 0 && v[2] == 4097, "atk: 95 %, on battery, 4097 mV");
