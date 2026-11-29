@@ -27,7 +27,7 @@ namespace SwarlexBattery
         public static HidInfo[] LastList = new HidInfo[0];   // collections seen by the last scan (for the log)
         static int listChanges = -1; static DateTime listAt;
         static readonly int[] Vendors = { 0x1532, 0x373B, 0x3554, 0x3770, 0x046D, 0x1038, 0x03F0, 0x1B1C, 0x248A, 0x1915, 0x054C, 0x057E, 0x2DC8,
-            0x36A7, 0x373E, 0x33E4, 0x3434, 0x0B05, 0x5253, 0x3837, 0xA8A5, 0x3151, 0x388D, 0x0ECB, 0x3329 };
+            0x36A7, 0x373E, 0x33E4, 0x3434, 0x0B05, 0x5253, 0x3837, 0xA8A5, 0x3151, 0x388D, 0x0ECB, 0x3329, 0x0BDA };
         public static string[] Others = new string[0];       // unsupported vendors' vendor collections (for the log)
 
         // One pass over every supported device. Safe to call from several threads (serialised).
@@ -68,6 +68,7 @@ namespace SwarlexBattery
                             case 0x1B1C: ReadCorsair(grp.ToList(), outp); break;
                             case 0x248A: ReadDarmoshark(grp.ToList(), outp); break;
                             case 0x1915: ReadDarmoshark4K(grp.ToList(), outp); break;
+                            case 0x0BDA: ReadDarmosharkRealtek(grp.ToList(), outp); break;
                             case 0x054C: ReadPlayStation(grp.ToList(), outp); break;
                             case 0x057E: ReadNintendo(grp.ToList(), outp); break;
                             case 0x2DC8: ReadEightBitDo(grp.ToList(), outp); break;
@@ -405,6 +406,83 @@ namespace SwarlexBattery
                 else Trace.Add("dms4k in: " + Hex(x, 16));
             }
             outp.Add(r);
+        }
+
+        // ---------------------------------------------------------------- Darmoshark M3 V2 (Realtek "Dongle 8K" 0BDA:FFE0; 0BDA:FFEA on its cable)
+        // From the vendor's own web driver (darmoshark.cc, the launcher.keychron.com bundle main.47068c4b56a18ed4.js; its
+        // product API names FFE0 a "realtek protocol receiver" with no contract). On the FFC1:0001 collection the driver
+        // first asks the protocol version - output report 0xB5, [0] = 2; the answer has [0] = 2 and the version in
+        // [2] << 8 | [1] - then reads the base info (CMD_BASE_GET_MOUSE_INFO 5 / _EXT_INFO 6): version 1 with report 0xB5
+        // [0] = 5, version 2 with report 0xB3 [0] = 5 (both again with 0xB5 [0] = 6 when [16], the number of DPI levels,
+        // is over 5), versions 3 and 4 with report 0xB3 [0] = 6. In that answer [19] is
+        // the battery: bit 7 set = charging (the driver shows its charging icon), bits 0-6 = level %. All are "get"
+        // commands. VID 0BDA is Realtek's own, so only these two PIDs are asked. A sleeping mouse does not answer.
+        static readonly int[] DmsRtPids = { 0xFFE0, 0xFFEA };
+
+        static void ReadDarmosharkRealtek(List<HidInfo> devs, List<Reading> outp)
+        {
+            // the receiver and the mouse on its cable can both be plugged in: each is asked (one mouse, one id)
+            foreach (var pid in DmsRtPids)
+            {
+                var c = devs.FirstOrDefault(d => d.Pid == pid && d.UsagePage == 0xFFC1 && d.Usage == 0x0001 && d.OutLen >= 64 && d.InLen >= 64);
+                if (c == null) continue;
+                bool dongle = pid == 0xFFE0;
+                string own = dongle ? "" : Clean(c.Product);
+                var r = new Reading { Id = "dmsrt-mouse", Name = own == "" ? "Darmoshark 8K Mouse" : "Darmoshark " + own, Kind = "mouse", Source = "darmoshark", Receiver = dongle };
+                using (var h = Open(c.Path))
+                {
+                    if (h.IsInvalid) { Trace.Add("dmsrt open failed " + System.Runtime.InteropServices.Marshal.GetLastWin32Error()); continue; }
+                    // a reply carries the report id at [0], so the driver's [n] is [n + 1] here
+                    Func<byte[], byte[]> ask = req =>
+                    {
+                        var f = new byte[c.OutLen]; f[0] = req[0]; f[1] = req[1];
+                        return Ask(h, f, c.OutLen, c.InLen, 700, q => q.Length > 21 && q[1] == req[1]);
+                    };
+                    var v = ask(new byte[] { 0xB5, 0x02 });
+                    int version = DmsRtVersion(v);
+                    var req1 = DmsRtBaseRequest(version);
+                    byte[] x = null;
+                    if (req1 == null) Trace.Add(v == null ? "dmsrt: no reply (asleep?)" : "dmsrt: unknown protocol version " + version + ": " + Hex(v, 8));
+                    else
+                    {
+                        x = ask(req1);
+                        // versions 1 and 2: more than 5 DPI levels ([16]) - the driver reads the rest with 0xB5 [0] = 6;
+                        // [19] is in both answers, so the first stands when the second does not come
+                        if (x != null && req1[1] == 0x05 && x[17] > 5) x = ask(new byte[] { 0xB5, 0x06 }) ?? x;
+                        if (x == null) Trace.Add("dmsrt: version " + version + ", no base info (asleep?)");
+                    }
+                    if (x != null)
+                    {
+                        var p = DmsRtBattery(x);
+                        if (p != null) { r.Level = p[0]; r.Charging = p[1] != 0; }
+                        else Trace.Add("dmsrt in: " + Hex(x, 24));
+                    }
+                }
+                outp.Add(r);
+            }
+        }
+
+        // the driver's base info request for a protocol version: { report id, command }, or null for an unknown version
+        public static byte[] DmsRtBaseRequest(int version)
+        {
+            switch (version)
+            {
+                case 1: return new byte[] { 0xB5, 0x05 };
+                case 2: return new byte[] { 0xB3, 0x05 };
+                case 3: case 4: return new byte[] { 0xB3, 0x06 };
+                default: return null;
+            }
+        }
+
+        // the version answer (report id at [0]): 0 when there is none
+        public static int DmsRtVersion(byte[] v) { return v != null && v.Length > 3 && v[1] == 0x02 ? v[3] << 8 | v[2] : 0; }
+
+        // the base info answer (report id at [0]): { level %, charging 0/1 }, or null when [19] holds no level
+        public static int[] DmsRtBattery(byte[] x)
+        {
+            if (x == null || x.Length <= 20 || (x[1] != 0x05 && x[1] != 0x06)) return null;
+            int b = x[20], level = b & 0x7F;
+            return level >= 1 && level <= 100 ? new[] { level, (b & 0x80) != 0 ? 1 : 0 } : null;
         }
 
         // ================================================================ more mice, headsets and keyboards
