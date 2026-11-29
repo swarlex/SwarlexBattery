@@ -2,7 +2,7 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
-## Unreleased
+## 2.0.16
 ### Added
 - **Darmoshark M3 V2** on its 8K receiver (Realtek, 0BDA:FFE0) and on its cable (0BDA:FFEA): level and charging,
   read the way Darmoshark's own web driver reads them. Not yet tested on the mouse itself (#42).
