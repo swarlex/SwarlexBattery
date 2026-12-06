@@ -141,6 +141,7 @@ namespace SwarlexBattery
             if (Open != null) { lastClosed = Open; lastClosedAt = DateTime.Now; }
             Open = null; win.Hide();
             CloseSide();
+            if (dragging) EndDrag();   // a row being dragged drops back where it was
             renaming = null; graphHover = 0; reveal = null; fold = null; foldPart = null; closing = null; animUntil = DateTime.MinValue;   // a fold still running ends without effect
             if (stopAnim != null) stopAnim();
             parts.Clear();
@@ -564,6 +565,9 @@ namespace SwarlexBattery
 
         public void Refresh()
         {
+            // a row held or dragged: drawn again when it is dropped (a redraw between the press and the drag would take the
+            // held row off the panel, and it would not move with the pointer)
+            if (dragging || (dragId != null && Mouse.LeftButton == MouseButtonState.Pressed)) return;
             if (Open != null && Busy()) return;
             // a device's options follow its new state (a new name or icon); a device that went away closes them
             if (sideOpen && sideItem != null)
@@ -618,11 +622,69 @@ namespace SwarlexBattery
 
         // the panel. A right click on a device shows its options below it (rename, icon, hide); while its name is
         // being edited the regular refreshes leave the panel alone (force = redraw anyway)
+        // Dragging a device row up or down sets the order (the tray icon shows the first two). A press that moves less
+        // than a few pixels stays a click (the history); while a row is dragged the refreshes wait.
+        string dragId; Point dragFrom; bool dragging; Border dragRow;
+        readonly List<KeyValuePair<string, FrameworkElement>> dragRows = new List<KeyValuePair<string, FrameworkElement>>();   // the rows that can move, as drawn
+
+        // a press on a row that can move remembers it; the panel itself follows the pointer from there, so a quick move
+        // that leaves the row at once still starts the drag
+        void Draggable(Border row, string id, StackPanel panelRoot)
+        {
+            dragRows.Add(new KeyValuePair<string, FrameworkElement>(id, row));
+            row.PreviewMouseLeftButtonDown += (s, e) => { if (renaming != null || Sliding()) return; dragId = id; dragFrom = e.GetPosition(panelRoot); };
+        }
+
+        // once per drawing of the panel: the moves and the release of a press on a row
+        void DragOn(StackPanel panelRoot)
+        {
+            dragRoot = panelRoot;
+            panelRoot.PreviewMouseMove += (s, e) =>
+            {
+                if (dragId == null || e.LeftButton != MouseButtonState.Pressed) return;
+                double dy = e.GetPosition(panelRoot).Y - dragFrom.Y;
+                if (!dragging)
+                {
+                    var held = dragRows.FirstOrDefault(kv => kv.Key == dragId).Value as Border;
+                    if (held == null || Math.Abs(dy) < 6 || dragRows.Count < 2) return;
+                    dragging = true; dragRow = held;
+                    if (sideOpen && sideItem != null) CloseSide();   // the options would no longer line up with the row
+                    panelRoot.CaptureMouse(); Panel.SetZIndex(held, 1); held.Opacity = 0.85; held.RenderTransform = new TranslateTransform();
+                }
+                ((TranslateTransform)dragRow.RenderTransform).Y = dy;
+            };
+            panelRoot.PreviewMouseLeftButtonUp += (s, e) =>
+            {
+                if (!dragging) { dragId = null; return; }   // a click: the history opens as before
+                e.Handled = true;
+                var id = dragId;
+                // its place: after every other row whose middle is above the pointer
+                double y = e.GetPosition(panelRoot).Y;
+                int to = dragRows.Count(kv => kv.Key != id && kv.Value.TranslatePoint(new Point(0, kv.Value.ActualHeight / 2), panelRoot).Y < y);
+                EndDrag();
+                host.ReorderDevice(id, to);
+                RenderPanel(true);
+            };
+            panelRoot.LostMouseCapture += (s, e) => { if (dragging) { EndDrag(); RenderPanel(true); } };   // e.g. another window took the focus
+        }
+        StackPanel dragRoot;
+
+        void EndDrag()
+        {
+            var r = dragRow; var root = dragRoot;
+            dragging = false; dragId = null; dragRow = null;
+            if (root != null) root.ReleaseMouseCapture();
+            if (r == null) return;
+            r.Opacity = 1; r.RenderTransform = null; Panel.SetZIndex(r, 0);
+        }
+
         void RenderPanel(bool force = false)
         {
             if (renaming != null && !force) return;
             var snap = host.Current;
             sideRow = null;
+            dragRows.Clear();
+            if (!dragging) dragId = null;   // a press released off every row (outside the window) is forgotten here
             // another device's history was open when this one was clicked: drawn once more, to fold away
             string folding = reveal != null && Config.Bool("openAnimation", true) ? fold : null;
             fold = null; foldPart = null;
@@ -717,6 +779,7 @@ namespace SwarlexBattery
                                                      Margin = new Thickness(-6, 0, -6, 0), Padding = new Thickness(6, 0, 6, 0) };
                         if (DeviceSide(it.Id)) sideRow = box;   // the options beside the panel follow this row
                         root.Children.Add(rowBorder);
+                        if (it.Pct >= 0) Draggable(rowBorder, item.Id, root);
                     }
                     if (graphFor != null && graphFor == it.Id) root.Children.Add(Reveal(Graph(it), "graph:" + it.Id));
                     else if (it.Id != null && folding == "graph:" + it.Id)
@@ -734,6 +797,7 @@ namespace SwarlexBattery
                     var hint = Text(Strings.T("deviceHint"), muted, 11); hint.Margin = new Thickness(0, 4, 0, 0); root.Children.Add(hint);
                 }
             }
+            DragOn(root);
             scroll.Content = root;
             // once laid out, the options beside the panel line up with the device's row again
             if (sideOpen && sideItem != null)
@@ -857,6 +921,12 @@ namespace SwarlexBattery
             box.Children.Add(MenuRow("E8AC", Strings.T("rename"), () => { if (Sliding()) return; LeaveSide(); renaming = it.Id; RenderPanel(true); }));
             if (it.OwnName != null && it.OwnName != it.Label)
                 box.Children.Add(MenuRow("E7A7", Strings.T("resetName"), () => { host.Rename(it.Id, null); LeaveSide(); }));   // renamed first: LeaveSide redraws
+            // the order in the panel (and the pair in the tray icon: its first two); the options stay open for another move
+            var order = host.DeviceOrder();
+            int at = order.IndexOf(it.Id);
+            string note = Config.Bool("plugins.gadgets.combine", true) && order.Count > 2 ? Strings.T("orderNote") : null;
+            if (at > 0) { box.Children.Add(MenuRow("E74A", Strings.T("moveUp"), () => { host.MoveDevice(it.Id, -1); Refresh(); }, false, note)); note = null; }
+            if (at >= 0 && at < order.Count - 1) box.Children.Add(MenuRow("E74B", Strings.T("moveDown"), () => { host.MoveDevice(it.Id, 1); Refresh(); }, false, note));
             box.Children.Add(MenuRow("E790", Strings.T("iconOpt", it.IconChoice == null ? Strings.T("iconAuto") : KindLabel(it.IconChoice)),
                                      () => SwitchSide("icon"), false, null, false, "E76C"));
             if (it.Pct >= 0)
