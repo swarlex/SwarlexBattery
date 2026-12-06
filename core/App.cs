@@ -232,10 +232,9 @@ namespace SwarlexBattery
         // "auto" follows the Windows display language when the app has it, English otherwise
         public static string Language()
         {
-            var l = Str("language", "auto").ToLowerInvariant();
-            if (Strings.Has(l)) return l;
-            var sys = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-            return Strings.Has(sys) ? sys : "en";
+            var l = Strings.Find(Str("language", "auto"));
+            if (l != null) return l;
+            return Strings.Find(Strings.SystemCode(CultureInfo.CurrentUICulture)) ?? "en";
         }
 
         // changes one value at a dotted path ("plugins.gadgets.interval") in the user's config.json and in the
@@ -329,8 +328,24 @@ namespace SwarlexBattery
         static Dictionary<string, object> en, cur;
         // code and name (in that language) of every lang/<code>.json, in menu order
         public static readonly string[][] Languages = {
-            new[] { "en", "English" }, new[] { "tr", "Türkçe" }, new[] { "de", "Deutsch" }, new[] { "es", "Español" }, new[] { "it", "Italiano" } };
-        public static bool Has(string code) { return Languages.Any(x => x[0] == code); }
+            new[] { "en", "English" }, new[] { "tr", "Türkçe" }, new[] { "de", "Deutsch" }, new[] { "es", "Español" }, new[] { "it", "Italiano" },
+            new[] { "fr", "Français" }, new[] { "pt", "Português" }, new[] { "pl", "Polski" }, new[] { "ru", "Русский" }, new[] { "uk", "Українська" },
+            new[] { "ja", "日本語" }, new[] { "kk", "Қазақша" }, new[] { "zh", "简体中文" }, new[] { "zh-TW", "繁體中文" } };
+        public static bool Has(string code) { return Find(code) != null; }
+        // the code as the list writes it ("zh-tw" -> "zh-TW"), or null
+        public static string Find(string code)
+        {
+            var l = Languages.FirstOrDefault(x => string.Equals(x[0], code, StringComparison.OrdinalIgnoreCase));
+            return l == null ? null : l[0];
+        }
+        // a Windows display language as a code of the list: Chinese is Traditional in Taiwan, Hong Kong, Macau and for the
+        // Hant script, Simplified otherwise; any other language by its two letters
+        public static string SystemCode(CultureInfo ui)
+        {
+            if (ui.TwoLetterISOLanguageName != "zh") return ui.TwoLetterISOLanguageName;
+            var n = ui.Name;
+            return n.Contains("Hant") || n == "zh-CHT" || n.EndsWith("-TW") || n.EndsWith("-HK") || n.EndsWith("-MO") ? "zh-TW" : "zh";
+        }
         public static void Load(string lang)
         {
             var js = new JavaScriptSerializer();

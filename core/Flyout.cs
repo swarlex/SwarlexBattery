@@ -639,6 +639,8 @@ namespace SwarlexBattery
         void DragOn(StackPanel panelRoot)
         {
             dragRoot = panelRoot;
+            // any press forgets an earlier one released outside the window (a row's own press handler comes after this)
+            panelRoot.PreviewMouseLeftButtonDown += (s, e) => { if (!dragging) dragId = null; };
             panelRoot.PreviewMouseMove += (s, e) =>
             {
                 if (dragId == null || e.LeftButton != MouseButtonState.Pressed) return;

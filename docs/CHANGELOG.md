@@ -9,6 +9,13 @@ All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBat
   already read.
 - **Your own order of devices:** drag a device up or down in the panel (or right-click it: *Move up* / *Move down*). The order is kept,
   and the tray icon shows the first two, so this also picks the pair in the tray.
+- **Nine more languages**, in the app and the setup: French, Portuguese, Polish, Russian, Ukrainian, Japanese,
+  Kazakh, Simplified and Traditional Chinese (14 in all). With *Automatic*, Windows set to Chinese for Taiwan, Hong
+  Kong or Macau gets Traditional Chinese.
+
+### Fixed
+- The setup kept the language chosen in the app: before, an upgrade switched the app to the wizard's language,
+  which came from Windows' display language.
 
 ## 2.0.16
 ### Added
