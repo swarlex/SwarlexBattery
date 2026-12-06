@@ -51,7 +51,7 @@ or hide it.
 - **Low battery notifications**, quiet while a fullscreen game is running; a note when a device is
   charged, and optionally at 80 % to spare the battery.
 - **Updates itself** from this page when you click *Update* (SHA-256 checked).
-- **Light and dark** like your taskbar; **English, Turkish, German, Spanish and Italian**; free and open source (GPL-3.0).
+- **Light and dark** like your taskbar; **14 languages** (English, Turkish, German, Spanish, Italian, French, Portuguese, Polish, Russian, Ukrainian, Japanese, Kazakh, Simplified and Traditional Chinese); free and open source (GPL-3.0).
 
 ## Install
 

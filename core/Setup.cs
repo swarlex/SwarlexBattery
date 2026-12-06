@@ -2,7 +2,7 @@
 // SwarlexBattery-Setup.exe: per-user install wizard (no administrator rights) and uninstaller.
 // The app exe and LICENSE are embedded as resources ("app.exe", "LICENSE").
 //   SwarlexBattery-Setup.exe                     wizard
-//   SwarlexBattery-Setup.exe /silent [/dir:<folder>] [/noautostart] [/lang:en|tr|de|es|it]   install without UI
+//   SwarlexBattery-Setup.exe /silent [/dir:<folder>] [/noautostart] [/lang:<code>, e.g. en, tr, zh-TW]   install without UI
 //   Uninstall.exe /uninstall [/silent]           (copied into the install folder; listed in Settings > Apps)
 using System;
 using System.Collections.Generic;
@@ -19,70 +19,132 @@ namespace SwarlexBatterySetup
     static class S
     {
         // the wizard's languages, in the order of each text below (the same languages as the app)
-        public static readonly string[] Codes = { "en", "tr", "de", "es", "it" };
-        public static readonly string[] Names = { "English", "Türkçe", "Deutsch", "Español", "Italiano" };
-        public static int Lang = Math.Max(0, Array.IndexOf(Codes, Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName));
+        public static readonly string[] Codes = { "en", "tr", "de", "es", "it", "fr", "pt", "pl", "ru", "uk", "ja", "kk", "zh", "zh-TW" };
+        public static readonly string[] Names = { "English", "Türkçe", "Deutsch", "Español", "Italiano", "Français", "Português", "Polski", "Русский", "Українська", "日本語", "Қазақша", "简体中文", "繁體中文" };
+        public static int Lang = FirstLang();
+        // the language already chosen in the app (an upgrade keeps it: the wizard writes its language into the settings),
+        // else the Windows display language, else English
+        static int FirstLang()
+        {
+            string saved = null;
+            try
+            {
+                var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SwarlexBattery", "config.json");
+                if (File.Exists(file))
+                {
+                    var cfg = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(file));
+                    object v; if (cfg != null && cfg.TryGetValue("language", out v)) saved = v as string;
+                }
+            }
+            catch { }
+            int i = saved == null ? -1 : Array.FindIndex(Codes, c => string.Equals(c, saved, StringComparison.OrdinalIgnoreCase));
+            return i >= 0 ? i : Math.Max(0, Array.IndexOf(Codes, SystemCode(Thread.CurrentThread.CurrentUICulture)));
+        }
+        // as the app picks it: Chinese is Traditional in Taiwan, Hong Kong, Macau and for the Hant script
+        static string SystemCode(System.Globalization.CultureInfo ui)
+        {
+            if (ui.TwoLetterISOLanguageName != "zh") return ui.TwoLetterISOLanguageName;
+            var n = ui.Name;
+            return n.Contains("Hant") || n == "zh-CHT" || n.EndsWith("-TW") || n.EndsWith("-HK") || n.EndsWith("-MO") ? "zh-TW" : "zh";
+        }
         public static string Code { get { return Codes[Lang]; } }
         static readonly Dictionary<string, string[]> T = new Dictionary<string, string[]> {
             // key                en / tr / de / es / it
-            { "title",        new[] { "SwarlexBattery Setup", "SwarlexBattery Kurulumu", "SwarlexBattery-Setup", "Instalación de SwarlexBattery", "Installazione di SwarlexBattery" } },
-            { "welcomeH",     new[] { "Welcome", "Hoş geldin", "Willkommen", "Bienvenido", "Benvenuto" } },
+            { "title",        new[] { "SwarlexBattery Setup", "SwarlexBattery Kurulumu", "SwarlexBattery-Setup", "Instalación de SwarlexBattery", "Installazione di SwarlexBattery",
+                                      "Installation de SwarlexBattery", "Instalação do SwarlexBattery", "Instalator SwarlexBattery", "Установка SwarlexBattery", "Встановлення SwarlexBattery", "SwarlexBattery セットアップ", "SwarlexBattery орнату", "SwarlexBattery 安装程序", "SwarlexBattery 安裝程式" } },
+            { "welcomeH",     new[] { "Welcome", "Hoş geldin", "Willkommen", "Bienvenido", "Benvenuto",
+                                      "Bienvenue", "Bem-vindo", "Witaj", "Добро пожаловать", "Ласкаво просимо", "ようこそ", "Қош келдіңіз", "欢迎", "歡迎" } },
             { "welcomeS",     new[] { "This wizard installs SwarlexBattery {0}.", "Bu sihirbaz SwarlexBattery {0} sürümünü kurar.", "Dieser Assistent installiert SwarlexBattery {0}.",
-                                      "Este asistente instala SwarlexBattery {0}.", "Questa procedura installa SwarlexBattery {0}." } },
+                                      "Este asistente instala SwarlexBattery {0}.", "Questa procedura installa SwarlexBattery {0}.",
+                                      "Cet assistant installe SwarlexBattery {0}.", "Este assistente instala o SwarlexBattery {0}.", "Ten kreator zainstaluje SwarlexBattery {0}.", "Этот мастер установит SwarlexBattery {0}.", "Цей майстер встановить SwarlexBattery {0}.", "このウィザードは SwarlexBattery {0} をインストールします。", "Бұл шебер SwarlexBattery {0} орнатады.", "此向导将安装 SwarlexBattery {0}。", "此精靈將安裝 SwarlexBattery {0}。" } },
             { "welcome",      new[] { "SwarlexBattery shows the battery of your wireless mouse, keyboard and headset in the system tray, next to the clock.\r\n\r\nIt is installed for your user only and does not need administrator rights.",
                                       "SwarlexBattery, kablosuz mouse, klavye ve kulaklığının pilini sistem tepsisinde, saatin yanında gösterir.\r\n\r\nSadece senin kullanıcın için kurulur ve yönetici izni gerektirmez.",
                                       "SwarlexBattery zeigt den Akkustand deiner kabellosen Maus, Tastatur und deines Headsets im Infobereich neben der Uhr.\r\n\r\nEs wird nur für deinen Benutzer installiert und braucht keine Administratorrechte.",
                                       "SwarlexBattery muestra la batería de tu ratón, teclado y auriculares inalámbricos en la bandeja del sistema, junto al reloj.\r\n\r\nSe instala solo para tu usuario y no necesita permisos de administrador.",
-                                      "SwarlexBattery mostra la batteria di mouse, tastiera e cuffie wireless nell'area di notifica, accanto all'orologio.\r\n\r\nViene installato solo per il tuo utente e non richiede diritti di amministratore." } },
+                                      "SwarlexBattery mostra la batteria di mouse, tastiera e cuffie wireless nell'area di notifica, accanto all'orologio.\r\n\r\nViene installato solo per il tuo utente e non richiede diritti di amministratore.",
+                                      "SwarlexBattery affiche la batterie de votre souris, clavier et casque sans fil dans la zone de notification, près de l'horloge.\r\n\r\nIl s'installe pour votre utilisateur seulement et ne demande pas de droits d'administrateur.", "O SwarlexBattery mostra a bateria do seu mouse, teclado e headset sem fio na bandeja do sistema, ao lado do relógio.\r\n\r\nEle é instalado só para o seu usuário e não precisa de permissão de administrador.", "SwarlexBattery pokazuje stan baterii bezprzewodowej myszy, klawiatury i słuchawek w zasobniku systemowym, obok zegara.\r\n\r\nInstaluje się tylko dla Twojego użytkownika i nie wymaga uprawnień administratora.", "SwarlexBattery показывает заряд беспроводной мыши, клавиатуры и гарнитуры в области уведомлений рядом с часами.\r\n\r\nПрограмма устанавливается только для вашего пользователя и не требует прав администратора.", "SwarlexBattery показує заряд бездротової миші, клавіатури та гарнітури в області сповіщень біля годинника.\r\n\r\nПрограма встановлюється лише для вашого користувача й не потребує прав адміністратора.", "SwarlexBattery は、ワイヤレスのマウス・キーボード・ヘッドセットのバッテリー残量を、時計の横の通知領域に表示します。\r\n\r\nお使いのユーザーだけにインストールされ、管理者権限は必要ありません。", "SwarlexBattery сымсыз тінтуірдің, пернетақтаның және гарнитураның зарядын сағаттың жанындағы хабарландыру аймағында көрсетеді.\r\n\r\nТек сіздің пайдаланушыңыз үшін орнатылады және әкімші құқығын қажет етпейді.", "SwarlexBattery 会在时钟旁的系统托盘中显示无线鼠标、键盘和耳机的电量。\r\n\r\n它只为你的用户安装，不需要管理员权限。", "SwarlexBattery 會在時鐘旁的系統匣中顯示無線滑鼠、鍵盤和耳機的電量。\r\n\r\n它只為你的使用者安裝，不需要系統管理員權限。" } },
             { "upgrade",      new[] { "SwarlexBattery {0} is already installed. It will be upgraded; your settings are kept.", "SwarlexBattery {0} zaten kurulu. Yükseltilecek; ayarların korunur.",
                                       "SwarlexBattery {0} ist bereits installiert. Es wird aktualisiert; deine Einstellungen bleiben erhalten.",
                                       "SwarlexBattery {0} ya está instalado. Se actualizará; tu configuración se conserva.",
-                                      "SwarlexBattery {0} è già installato. Verrà aggiornato; le tue impostazioni restano." } },
-            { "language",     new[] { "Language:", "Dil:", "Sprache:", "Idioma:", "Lingua:" } },
-            { "licenseH",     new[] { "License", "Lisans", "Lizenz", "Licencia", "Licenza" } },
+                                      "SwarlexBattery {0} è già installato. Verrà aggiornato; le tue impostazioni restano.",
+                                      "SwarlexBattery {0} est déjà installé. Il sera mis à jour ; vos réglages sont conservés.", "O SwarlexBattery {0} já está instalado. Ele será atualizado; suas configurações são mantidas.", "SwarlexBattery {0} jest już zainstalowany. Zostanie zaktualizowany; ustawienia zostaną zachowane.", "SwarlexBattery {0} уже установлен. Он будет обновлён; ваши настройки сохранятся.", "SwarlexBattery {0} вже встановлено. Його буде оновлено; ваші налаштування збережуться.", "SwarlexBattery {0} は既にインストールされています。アップグレードされ、設定はそのまま残ります。", "SwarlexBattery {0} орнатылып қойған. Ол жаңартылады; баптауларыңыз сақталады.", "SwarlexBattery {0} 已安装。它将被升级，你的设置会保留。", "SwarlexBattery {0} 已安裝。將會升級，你的設定會保留。" } },
+            { "language",     new[] { "Language:", "Dil:", "Sprache:", "Idioma:", "Lingua:",
+                                      "Langue :", "Idioma:", "Język:", "Язык:", "Мова:", "言語:", "Тіл:", "语言：", "語言：" } },
+            { "licenseH",     new[] { "License", "Lisans", "Lizenz", "Licencia", "Licenza",
+                                      "Licence", "Licença", "Licencja", "Лицензия", "Ліцензія", "ライセンス", "Лицензия", "许可协议", "授權合約" } },
             { "licenseS",     new[] { "SwarlexBattery is free software under the GNU GPL v3.", "GNU GPL v3 lisanslı özgür yazılım. Lisansın geçerli resmî metni İngilizcedir.",
                                       "Freie Software unter der GNU GPL v3. Rechtsgültig ist der englische Lizenztext.",
                                       "Software libre bajo la GNU GPL v3. El texto oficial de la licencia es el inglés.",
-                                      "Software libero con licenza GNU GPL v3. Il testo ufficiale della licenza è quello inglese." } },
-            { "accept",       new[] { "I accept the license", "Lisansı kabul ediyorum", "Ich akzeptiere die Lizenz", "Acepto la licencia", "Accetto la licenza" } },
-            { "optionsH",     new[] { "Options", "Seçenekler", "Optionen", "Opciones", "Opzioni" } },
+                                      "Software libero con licenza GNU GPL v3. Il testo ufficiale della licenza è quello inglese.",
+                                      "Logiciel libre sous GNU GPL v3. Le texte officiel de la licence est l'anglais.", "Software livre sob a GNU GPL v3. O texto oficial da licença é o inglês.", "Wolne oprogramowanie na licencji GNU GPL v3. Oficjalny tekst licencji jest po angielsku.", "Свободная программа под лицензией GNU GPL v3. Официальный текст лицензии на английском.", "Вільна програма за ліцензією GNU GPL v3. Офіційний текст ліцензії англійською.", "GNU GPL v3 のフリーソフトウェアです。ライセンスの正式な本文は英語版です。", "GNU GPL v3 лицензиясымен еркін бағдарлама. Лицензияның ресми мәтіні ағылшын тілінде.", "基于 GNU GPL v3 的自由软件。许可证的正式文本为英文。", "以 GNU GPL v3 授權的自由軟體。授權的正式文本為英文。" } },
+            { "accept",       new[] { "I accept the license", "Lisansı kabul ediyorum", "Ich akzeptiere die Lizenz", "Acepto la licencia", "Accetto la licenza",
+                                      "J'accepte la licence", "Aceito a licença", "Akceptuję licencję", "Я принимаю лицензию", "Я приймаю ліцензію", "ライセンスに同意します", "Лицензияны қабылдаймын", "我接受许可协议", "我接受授權合約" } },
+            { "optionsH",     new[] { "Options", "Seçenekler", "Optionen", "Opciones", "Opzioni",
+                                      "Options", "Opções", "Opcje", "Параметры", "Параметри", "オプション", "Параметрлер", "选项", "選項" } },
             { "optionsS",     new[] { "Choose where to install and what to set up.", "Nereye kurulacağını ve nelerin ayarlanacağını seç.", "Wähle den Installationsort und was eingerichtet wird.",
-                                      "Elige dónde instalar y qué configurar.", "Scegli dove installare e cosa configurare." } },
-            { "folder",       new[] { "Install folder:", "Kurulum klasörü:", "Installationsordner:", "Carpeta de instalación:", "Cartella di installazione:" } },
-            { "browse",       new[] { "Browse...", "Gözat...", "Durchsuchen...", "Examinar...", "Sfoglia..." } },
-            { "startMenu",    new[] { "Start menu shortcut", "Başlat menüsü kısayolu", "Verknüpfung im Startmenü", "Acceso directo en el menú Inicio", "Collegamento nel menu Start" } },
-            { "desktop",      new[] { "Desktop shortcut", "Masaüstü kısayolu", "Verknüpfung auf dem Desktop", "Acceso directo en el escritorio", "Collegamento sul desktop" } },
-            { "autostart",    new[] { "Start with Windows", "Windows ile başlat", "Mit Windows starten", "Iniciar con Windows", "Avvia con Windows" } },
+                                      "Elige dónde instalar y qué configurar.", "Scegli dove installare e cosa configurare.",
+                                      "Choisissez où installer et ce qu'il faut configurer.", "Escolha onde instalar e o que configurar.", "Wybierz miejsce instalacji i co skonfigurować.", "Выберите, куда установить и что настроить.", "Виберіть, куди встановити і що налаштувати.", "インストール先と設定する項目を選んでください。", "Қайда орнату керегін және нені баптау керегін таңдаңыз.", "选择安装位置以及要设置的内容。", "選擇安裝位置以及要設定的項目。" } },
+            { "folder",       new[] { "Install folder:", "Kurulum klasörü:", "Installationsordner:", "Carpeta de instalación:", "Cartella di installazione:",
+                                      "Dossier d'installation :", "Pasta de instalação:", "Folder instalacji:", "Папка установки:", "Тека встановлення:", "インストール先フォルダー:", "Орнату қалтасы:", "安装文件夹：", "安裝資料夾：" } },
+            { "browse",       new[] { "Browse...", "Gözat...", "Durchsuchen...", "Examinar...", "Sfoglia...",
+                                      "Parcourir...", "Procurar...", "Przeglądaj...", "Обзор...", "Огляд...", "参照...", "Шолу...", "浏览...", "瀏覽..." } },
+            { "startMenu",    new[] { "Start menu shortcut", "Başlat menüsü kısayolu", "Verknüpfung im Startmenü", "Acceso directo en el menú Inicio", "Collegamento nel menu Start",
+                                      "Raccourci dans le menu Démarrer", "Atalho no menu Iniciar", "Skrót w menu Start", "Ярлык в меню «Пуск»", "Ярлик у меню «Пуск»", "スタート メニューのショートカット", "Бастау мәзіріндегі жарлық", "开始菜单快捷方式", "開始功能表捷徑" } },
+            { "desktop",      new[] { "Desktop shortcut", "Masaüstü kısayolu", "Verknüpfung auf dem Desktop", "Acceso directo en el escritorio", "Collegamento sul desktop",
+                                      "Raccourci sur le bureau", "Atalho na área de trabalho", "Skrót na pulpicie", "Ярлык на рабочем столе", "Ярлик на робочому столі", "デスクトップのショートカット", "Жұмыс үстеліндегі жарлық", "桌面快捷方式", "桌面捷徑" } },
+            { "autostart",    new[] { "Start with Windows", "Windows ile başlat", "Mit Windows starten", "Iniciar con Windows", "Avvia con Windows",
+                                      "Démarrer avec Windows", "Iniciar com o Windows", "Uruchamiaj z systemem Windows", "Запускать вместе с Windows", "Запускати разом з Windows", "Windows と同時に起動", "Windows-пен бірге іске қосу", "随 Windows 启动", "隨 Windows 啟動" } },
             { "launch",       new[] { "Start SwarlexBattery when setup finishes", "Kurulum bitince SwarlexBattery'yi başlat", "SwarlexBattery nach der Installation starten",
-                                      "Iniciar SwarlexBattery al terminar", "Avvia SwarlexBattery al termine" } },
-            { "installingH",  new[] { "Installing", "Kuruluyor", "Installation", "Instalando", "Installazione" } },
-            { "installingS",  new[] { "Please wait...", "Lütfen bekle...", "Bitte warten...", "Espera, por favor...", "Attendere..." } },
-            { "doneH",        new[] { "Done", "Tamamlandı", "Fertig", "Listo", "Fatto" } },
-            { "doneS",        new[] { "SwarlexBattery is installed.", "SwarlexBattery kuruldu.", "SwarlexBattery ist installiert.", "SwarlexBattery está instalado.", "SwarlexBattery è installato." } },
+                                      "Iniciar SwarlexBattery al terminar", "Avvia SwarlexBattery al termine",
+                                      "Lancer SwarlexBattery à la fin de l'installation", "Iniciar o SwarlexBattery ao terminar", "Uruchom SwarlexBattery po zakończeniu", "Запустить SwarlexBattery после установки", "Запустити SwarlexBattery після встановлення", "完了後に SwarlexBattery を起動する", "Орнату біткенде SwarlexBattery іске қосу", "安装完成后启动 SwarlexBattery", "安裝完成後啟動 SwarlexBattery" } },
+            { "installingH",  new[] { "Installing", "Kuruluyor", "Installation", "Instalando", "Installazione",
+                                      "Installation", "Instalando", "Instalowanie", "Установка", "Встановлення", "インストール中", "Орнатылуда", "正在安装", "正在安裝" } },
+            { "installingS",  new[] { "Please wait...", "Lütfen bekle...", "Bitte warten...", "Espera, por favor...", "Attendere...",
+                                      "Veuillez patienter...", "Aguarde...", "Proszę czekać...", "Подождите...", "Зачекайте...", "お待ちください...", "Күте тұрыңыз...", "请稍候...", "請稍候..." } },
+            { "doneH",        new[] { "Done", "Tamamlandı", "Fertig", "Listo", "Fatto",
+                                      "Terminé", "Concluído", "Gotowe", "Готово", "Готово", "完了", "Дайын", "完成", "完成" } },
+            { "doneS",        new[] { "SwarlexBattery is installed.", "SwarlexBattery kuruldu.", "SwarlexBattery ist installiert.", "SwarlexBattery está instalado.", "SwarlexBattery è installato.",
+                                      "SwarlexBattery est installé.", "O SwarlexBattery está instalado.", "SwarlexBattery został zainstalowany.", "SwarlexBattery установлен.", "SwarlexBattery встановлено.", "SwarlexBattery がインストールされました。", "SwarlexBattery орнатылды.", "SwarlexBattery 已安装。", "SwarlexBattery 已安裝。" } },
             { "done",         new[] { "The battery icon appears next to the clock. Left click shows the details, right click opens the menu.\r\n\r\nUpdates are offered in the right-click menu. You can uninstall it from Settings > Apps.",
                                       "Pil ikonu saatin yanında görünür. Sol tık detayları, sağ tık menüyü açar.\r\n\r\nGüncellemeler sağ tık menüsünde çıkar. Ayarlar > Uygulamalar'dan kaldırabilirsin.",
                                       "Das Akkusymbol erscheint neben der Uhr. Linksklick zeigt die Details, Rechtsklick öffnet das Menü.\r\n\r\nUpdates werden im Rechtsklick-Menü angeboten. Deinstallieren kannst du es unter Einstellungen > Apps.",
                                       "El icono de la batería aparece junto al reloj. Clic izquierdo muestra los detalles, clic derecho abre el menú.\r\n\r\nLas actualizaciones se ofrecen en el menú del clic derecho. Puedes desinstalarlo en Configuración > Aplicaciones.",
-                                      "L'icona della batteria compare accanto all'orologio. Clic sinistro mostra i dettagli, clic destro apre il menu.\r\n\r\nGli aggiornamenti vengono offerti nel menu del clic destro. Puoi disinstallarlo da Impostazioni > App." } },
-            { "back",         new[] { "< Back", "< Geri", "< Zurück", "< Atrás", "< Indietro" } },
-            { "next",         new[] { "Next >", "İleri >", "Weiter >", "Siguiente >", "Avanti >" } },
-            { "install",      new[] { "Install", "Kur", "Installieren", "Instalar", "Installa" } },
-            { "finish",       new[] { "Finish", "Bitir", "Fertigstellen", "Finalizar", "Fine" } },
-            { "cancel",       new[] { "Cancel", "İptal", "Abbrechen", "Cancelar", "Annulla" } },
-            { "cancelQ",      new[] { "Cancel the setup?", "Kurulum iptal edilsin mi?", "Installation abbrechen?", "¿Cancelar la instalación?", "Annullare l'installazione?" } },
+                                      "L'icona della batteria compare accanto all'orologio. Clic sinistro mostra i dettagli, clic destro apre il menu.\r\n\r\nGli aggiornamenti vengono offerti nel menu del clic destro. Puoi disinstallarlo da Impostazioni > App.",
+                                      "L'icône de batterie apparaît près de l'horloge. Un clic gauche affiche les détails, un clic droit ouvre le menu.\r\n\r\nLes mises à jour sont proposées dans le menu du clic droit. Vous pouvez le désinstaller dans Paramètres > Applications.", "O ícone da bateria aparece ao lado do relógio. O clique esquerdo mostra os detalhes, o clique direito abre o menu.\r\n\r\nAs atualizações aparecem no menu do clique direito. Você pode desinstalá-lo em Configurações > Aplicativos.", "Ikona baterii pojawi się obok zegara. Lewy klik pokazuje szczegóły, prawy klik otwiera menu.\r\n\r\nAktualizacje są dostępne w menu prawego kliknięcia. Odinstalujesz go w Ustawieniach > Aplikacje.", "Значок батареи появится рядом с часами. Левый клик показывает подробности, правый открывает меню.\r\n\r\nОбновления предлагаются в меню правого клика. Удалить программу можно в разделе Параметры > Приложения.", "Значок батареї з'явиться біля годинника. Лівий клік показує подробиці, правий відкриває меню.\r\n\r\nОновлення пропонуються в меню правого кліку. Видалити програму можна в розділі Параметри > Програми.", "時計の横にバッテリー アイコンが表示されます。左クリックで詳細、右クリックでメニューが開きます。\r\n\r\n更新は右クリック メニューに表示されます。アンインストールは [設定] > [アプリ] から行えます。", "Батарея белгішесі сағаттың жанында пайда болады. Сол жақ шерту мәліметтерді, оң жақ шерту мәзірді ашады.\r\n\r\nЖаңартулар оң жақ шерту мәзірінде ұсынылады. Оны Параметрлер > Қолданбалар бөлімінен жоюға болады.", "电池图标会出现在时钟旁。左键显示详细信息，右键打开菜单。\r\n\r\n更新会在右键菜单中提供。可在“设置 > 应用”中卸载。", "電池圖示會出現在時鐘旁。左鍵顯示詳細資訊，右鍵開啟選單。\r\n\r\n更新會在右鍵選單中提供。可在「設定 > 應用程式」中解除安裝。" } },
+            { "back",         new[] { "< Back", "< Geri", "< Zurück", "< Atrás", "< Indietro",
+                                      "< Retour", "< Voltar", "< Wstecz", "< Назад", "< Назад", "< 戻る", "< Артқа", "< 上一步", "< 上一步" } },
+            { "next",         new[] { "Next >", "İleri >", "Weiter >", "Siguiente >", "Avanti >",
+                                      "Suivant >", "Avançar >", "Dalej >", "Далее >", "Далі >", "次へ >", "Келесі >", "下一步 >", "下一步 >" } },
+            { "install",      new[] { "Install", "Kur", "Installieren", "Instalar", "Installa",
+                                      "Installer", "Instalar", "Zainstaluj", "Установить", "Встановити", "インストール", "Орнату", "安装", "安裝" } },
+            { "finish",       new[] { "Finish", "Bitir", "Fertigstellen", "Finalizar", "Fine",
+                                      "Terminer", "Concluir", "Zakończ", "Готово", "Готово", "完了", "Аяқтау", "完成", "完成" } },
+            { "cancel",       new[] { "Cancel", "İptal", "Abbrechen", "Cancelar", "Annulla",
+                                      "Annuler", "Cancelar", "Anuluj", "Отмена", "Скасувати", "キャンセル", "Бас тарту", "取消", "取消" } },
+            { "cancelQ",      new[] { "Cancel the setup?", "Kurulum iptal edilsin mi?", "Installation abbrechen?", "¿Cancelar la instalación?", "Annullare l'installazione?",
+                                      "Annuler l'installation ?", "Cancelar a instalação?", "Anulować instalację?", "Отменить установку?", "Скасувати встановлення?", "セットアップをキャンセルしますか?", "Орнатудан бас тарту керек пе?", "取消安装？", "取消安裝？" } },
             { "stStop",       new[] { "Closing the running SwarlexBattery...", "Çalışan SwarlexBattery kapatılıyor...", "Laufendes SwarlexBattery wird beendet...",
-                                      "Cerrando SwarlexBattery en ejecución...", "Chiusura di SwarlexBattery in esecuzione..." } },
-            { "stCopy",       new[] { "Copying files...", "Dosyalar kopyalanıyor...", "Dateien werden kopiert...", "Copiando archivos...", "Copia dei file..." } },
-            { "stShortcuts",  new[] { "Creating shortcuts...", "Kısayollar oluşturuluyor...", "Verknüpfungen werden erstellt...", "Creando accesos directos...", "Creazione dei collegamenti..." } },
+                                      "Cerrando SwarlexBattery en ejecución...", "Chiusura di SwarlexBattery in esecuzione...",
+                                      "Fermeture de SwarlexBattery en cours d'exécution...", "Fechando o SwarlexBattery em execução...", "Zamykanie uruchomionego SwarlexBattery...", "Закрытие запущенного SwarlexBattery...", "Закриття запущеного SwarlexBattery...", "実行中の SwarlexBattery を終了しています...", "Іске қосулы SwarlexBattery жабылуда...", "正在关闭运行中的 SwarlexBattery...", "正在關閉執行中的 SwarlexBattery..." } },
+            { "stCopy",       new[] { "Copying files...", "Dosyalar kopyalanıyor...", "Dateien werden kopiert...", "Copiando archivos...", "Copia dei file...",
+                                      "Copie des fichiers...", "Copiando arquivos...", "Kopiowanie plików...", "Копирование файлов...", "Копіювання файлів...", "ファイルをコピーしています...", "Файлдар көшірілуде...", "正在复制文件...", "正在複製檔案..." } },
+            { "stShortcuts",  new[] { "Creating shortcuts...", "Kısayollar oluşturuluyor...", "Verknüpfungen werden erstellt...", "Creando accesos directos...", "Creazione dei collegamenti...",
+                                      "Création des raccourcis...", "Criando atalhos...", "Tworzenie skrótów...", "Создание ярлыков...", "Створення ярликів...", "ショートカットを作成しています...", "Жарлықтар жасалуда...", "正在创建快捷方式...", "正在建立捷徑..." } },
             { "stRegister",   new[] { "Registering in Settings > Apps...", "Ayarlar > Uygulamalar'a kaydediliyor...", "Eintrag unter Einstellungen > Apps...",
-                                      "Registrando en Configuración > Aplicaciones...", "Registrazione in Impostazioni > App..." } },
-            { "failed",       new[] { "Setup failed:\r\n{0}", "Kurulum başarısız:\r\n{0}", "Installation fehlgeschlagen:\r\n{0}", "La instalación falló:\r\n{0}", "Installazione non riuscita:\r\n{0}" } },
-            { "unQ",          new[] { "Uninstall SwarlexBattery?", "SwarlexBattery kaldırılsın mı?", "SwarlexBattery deinstallieren?", "¿Desinstalar SwarlexBattery?", "Disinstallare SwarlexBattery?" } },
+                                      "Registrando en Configuración > Aplicaciones...", "Registrazione in Impostazioni > App...",
+                                      "Inscription dans Paramètres > Applications...", "Registrando em Configurações > Aplicativos...", "Rejestrowanie w Ustawienia > Aplikacje...", "Регистрация в разделе Параметры > Приложения...", "Реєстрація в розділі Параметри > Програми...", "[設定] > [アプリ] に登録しています...", "Параметрлер > Қолданбалар бөліміне тіркелуде...", "正在注册到“设置 > 应用”...", "正在登錄到「設定 > 應用程式」..." } },
+            { "failed",       new[] { "Setup failed:\r\n{0}", "Kurulum başarısız:\r\n{0}", "Installation fehlgeschlagen:\r\n{0}", "La instalación falló:\r\n{0}", "Installazione non riuscita:\r\n{0}",
+                                      "Échec de l'installation :\r\n{0}", "A instalação falhou:\r\n{0}", "Instalacja nie powiodła się:\r\n{0}", "Ошибка установки:\r\n{0}", "Помилка встановлення:\r\n{0}", "セットアップに失敗しました:\r\n{0}", "Орнату сәтсіз аяқталды:\r\n{0}", "安装失败：\r\n{0}", "安裝失敗：\r\n{0}" } },
+            { "unQ",          new[] { "Uninstall SwarlexBattery?", "SwarlexBattery kaldırılsın mı?", "SwarlexBattery deinstallieren?", "¿Desinstalar SwarlexBattery?", "Disinstallare SwarlexBattery?",
+                                      "Désinstaller SwarlexBattery ?", "Desinstalar o SwarlexBattery?", "Odinstalować SwarlexBattery?", "Удалить SwarlexBattery?", "Видалити SwarlexBattery?", "SwarlexBattery をアンインストールしますか?", "SwarlexBattery жою керек пе?", "卸载 SwarlexBattery？", "解除安裝 SwarlexBattery？" } },
             { "unSettings",   new[] { "Also delete your SwarlexBattery settings and logs?", "SwarlexBattery ayarların ve günlüklerin de silinsin mi?",
                                       "Auch die Einstellungen und Protokolle von SwarlexBattery löschen?", "¿Eliminar también la configuración y los registros de SwarlexBattery?",
-                                      "Eliminare anche le impostazioni e i log di SwarlexBattery?" } },
-            { "unDone",       new[] { "SwarlexBattery was uninstalled.", "SwarlexBattery kaldırıldı.", "SwarlexBattery wurde deinstalliert.", "SwarlexBattery se ha desinstalado.", "SwarlexBattery è stato disinstallato." } },
-            { "unTitle",      new[] { "Uninstall SwarlexBattery", "SwarlexBattery'yi kaldır", "SwarlexBattery deinstallieren", "Desinstalar SwarlexBattery", "Disinstalla SwarlexBattery" } },
+                                      "Eliminare anche le impostazioni e i log di SwarlexBattery?",
+                                      "Supprimer aussi les réglages et journaux de SwarlexBattery ?", "Excluir também as configurações e os registros do SwarlexBattery?", "Usunąć też ustawienia i dzienniki SwarlexBattery?", "Удалить также настройки и журналы SwarlexBattery?", "Видалити також налаштування й журнали SwarlexBattery?", "SwarlexBattery の設定とログも削除しますか?", "SwarlexBattery баптаулары мен журналдарын да жою керек пе?", "同时删除 SwarlexBattery 的设置和日志？", "同時刪除 SwarlexBattery 的設定和記錄？" } },
+            { "unDone",       new[] { "SwarlexBattery was uninstalled.", "SwarlexBattery kaldırıldı.", "SwarlexBattery wurde deinstalliert.", "SwarlexBattery se ha desinstalado.", "SwarlexBattery è stato disinstallato.",
+                                      "SwarlexBattery a été désinstallé.", "O SwarlexBattery foi desinstalado.", "SwarlexBattery został odinstalowany.", "SwarlexBattery удалён.", "SwarlexBattery видалено.", "SwarlexBattery をアンインストールしました。", "SwarlexBattery жойылды.", "SwarlexBattery 已卸载。", "SwarlexBattery 已解除安裝。" } },
+            { "unTitle",      new[] { "Uninstall SwarlexBattery", "SwarlexBattery'yi kaldır", "SwarlexBattery deinstallieren", "Desinstalar SwarlexBattery", "Disinstalla SwarlexBattery",
+                                      "Désinstaller SwarlexBattery", "Desinstalar o SwarlexBattery", "Odinstaluj SwarlexBattery", "Удаление SwarlexBattery", "Видалення SwarlexBattery", "SwarlexBattery のアンインストール", "SwarlexBattery жою", "卸载 SwarlexBattery", "解除安裝 SwarlexBattery" } },
         };
         public static string Get(string k, params object[] a)
         {
@@ -410,7 +472,7 @@ namespace SwarlexBatterySetup
             foreach (var x in args)
             {
                 if (x.StartsWith("/dir:", StringComparison.OrdinalIgnoreCase)) dirArg = x.Substring(5);
-                else if (x.StartsWith("/lang:", StringComparison.OrdinalIgnoreCase)) S.Lang = Math.Max(0, Array.IndexOf(S.Codes, x.Substring(6).ToLowerInvariant()));
+                else if (x.StartsWith("/lang:", StringComparison.OrdinalIgnoreCase)) S.Lang = Math.Max(0, Array.FindIndex(S.Codes, c => string.Equals(c, x.Substring(6), StringComparison.OrdinalIgnoreCase)));
                 else a.Add(x);
             }
             bool silent = a.Contains("/silent") || a.Contains("/S");

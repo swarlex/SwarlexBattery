@@ -84,6 +84,10 @@ namespace SwarlexBatteryTests
             var files = Assembly.GetExecutingAssembly().GetManifestResourceNames().Where(n => n.StartsWith("lang.")).Select(n => n.Substring(5, n.Length - 10)).OrderBy(x => x);
             Equal(string.Join(",", Strings.Languages.Select(l => l[0]).OrderBy(x => x)), string.Join(",", files), "every lang/*.json is in the language list");
             Check(Strings.Has("tr") && !Strings.Has("xx"), "Strings.Has");
+            Check(Strings.Find("zh-tw") == "zh-TW" && Strings.Find("JA") == "ja" && Strings.Find("auto") == null, "Strings.Find: any case, the list's spelling");
+            Func<string, string> sys = n => Strings.SystemCode(CultureInfo.GetCultureInfo(n));
+            Check(sys("zh-TW") == "zh-TW" && sys("zh-HK") == "zh-TW" && sys("zh-Hant") == "zh-TW" && sys("zh-CN") == "zh" && sys("zh-Hans") == "zh"
+                  && sys("kk-KZ") == "kk" && sys("pt-BR") == "pt" && sys("uk-UA") == "uk", "Windows display language: Traditional Chinese for Taiwan, Hong Kong and Hant");
         }
 
         static void SetupTexts()
