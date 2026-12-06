@@ -408,7 +408,7 @@ namespace SwarlexBattery
             outp.Add(r);
         }
 
-        // ---------------------------------------------------------------- Darmoshark M3 V2 (Realtek "Dongle 8K" 0BDA:FFE0; 0BDA:FFEA on its cable)
+        // ---------------------------------------------------------------- Darmoshark 8K mice on Realtek (receiver 0BDA:FFE0; on their cable FFEA M3 V2, FFD5, FFEF, FFF0, FFDA, FFD9)
         // From the vendor's own web driver (darmoshark.cc, the launcher.keychron.com bundle main.47068c4b56a18ed4.js; its
         // product API names FFE0 a "realtek protocol receiver" with no contract). On the FFC1:0001 collection the driver
         // first asks the protocol version - output report 0xB5, [0] = 2; the answer has [0] = 2 and the version in
@@ -416,19 +416,24 @@ namespace SwarlexBattery
         // [0] = 5, version 2 with report 0xB3 [0] = 5 (both again with 0xB5 [0] = 6 when [16], the number of DPI levels,
         // is over 5), versions 3 and 4 with report 0xB3 [0] = 6. In that answer [19] is
         // the battery: bit 7 set = charging (the driver shows its charging icon), bits 0-6 = level %. All are "get"
-        // commands. VID 0BDA is Realtek's own, so only these two PIDs are asked. A sleeping mouse does not answer.
-        static readonly int[] DmsRtPids = { 0xFFE0, 0xFFEA };
+        // commands. A sleeping mouse does not answer. VID 0BDA is Realtek's own, so only the PIDs the driver lists are
+        // asked: the receiver and the mice on their cable, named as the product API (vapi/v2/product/<vid * 65536 +
+        // pid>) names them; none of them has a contract, so all take the version path above. (Tested: M3 V2, #42.)
+        static readonly Dictionary<int, string> DmsRtPids = new Dictionary<int, string> {
+            { 0xFFE0, "Darmoshark 8K Mouse" },          // "Dongle 8k", the receiver all of them share
+            { 0xFFEA, "Darmoshark M3 V2" }, { 0xFFD5, "Darmoshark M3 8K" }, { 0xFFEF, "Darmoshark M3 Small" },
+            { 0xFFF0, "Darmoshark N3 PRO" }, { 0xFFDA, "Darmoshark N7" }, { 0xFFD9, "MotoSpeed X5" } };
 
         static void ReadDarmosharkRealtek(List<HidInfo> devs, List<Reading> outp)
         {
             // the receiver and the mouse on its cable can both be plugged in: each is asked (one mouse, one id)
-            foreach (var pid in DmsRtPids)
+            foreach (var kv in DmsRtPids)
             {
+                int pid = kv.Key;
                 var c = devs.FirstOrDefault(d => d.Pid == pid && d.UsagePage == 0xFFC1 && d.Usage == 0x0001 && d.OutLen >= 64 && d.InLen >= 64);
                 if (c == null) continue;
                 bool dongle = pid == 0xFFE0;
-                string own = dongle ? "" : Clean(c.Product);
-                var r = new Reading { Id = "dmsrt-mouse", Name = own == "" ? "Darmoshark 8K Mouse" : "Darmoshark " + own, Kind = "mouse", Source = "darmoshark", Receiver = dongle };
+                var r = new Reading { Id = "dmsrt-mouse", Name = kv.Value, Kind = "mouse", Source = "darmoshark", Receiver = dongle };
                 using (var h = Open(c.Path))
                 {
                     if (h.IsInvalid) { Trace.Add("dmsrt open failed " + System.Runtime.InteropServices.Marshal.GetLastWin32Error()); continue; }

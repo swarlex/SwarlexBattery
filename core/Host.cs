@@ -136,6 +136,7 @@ namespace SwarlexBattery
         void Poll()
         {
             polling = true;
+            int sortedAt = reorders;
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 Snapshot snap = null;
@@ -151,7 +152,7 @@ namespace SwarlexBattery
                     // during a full-screen game the devices are asked less often (a plug-in still reads at once)
                     nextPoll = pollAgain ? DateTime.MinValue : DateTime.Now.AddSeconds(flyout.Open == "panel" ? 5 : Gaming() ? Math.Max(BatteryReader.PollSeconds, 300) : BatteryReader.PollSeconds);
                     pollAgain = false;
-                    if (snap != null && !stopping) Apply(snap);
+                    if (snap != null && !stopping && sortedAt == reorders) Apply(snap);
                 }));
             });
         }
@@ -244,6 +245,42 @@ namespace SwarlexBattery
             try { Config.SetMapEntry("plugins.gadgets.icons", id, kind); } catch (Exception e) { Log.Write("icon: " + e.Message); }
             PollSoon();
         }
+
+        // the devices with a level, in the order the panel shows them (the ones Move up / down work on)
+        public List<string> DeviceOrder()
+        {
+            return Current == null ? new List<string>() : Current.Items.Where(x => x.Id != null && x.Pct >= 0).Select(x => x.Id).ToList();
+        }
+
+        // Move up (-1) / down (+1) in the device's options
+        public void MoveDevice(string id, int dir) { ReorderDevice(id, DeviceOrder().IndexOf(id) + dir); }
+
+        // A device to place "to" among the devices with a level (dragged in the panel, or moved one step): the whole order
+        // is saved, so it stays as it is now; the panel follows at once (the snapshot takes the new order in the same
+        // places), the tray icon with the next read
+        public void ReorderDevice(string id, int to)
+        {
+            var snap = Current; if (snap == null) return;
+            Func<PanelItem, bool> sortable = x => x.Id != null && x.Pct >= 0;
+            var items = snap.Items.Where(sortable).ToList();
+            int i = items.FindIndex(x => x.Id == id);
+            to = Math.Max(0, Math.Min(items.Count - 1, to));
+            if (i < 0 || to == i) return;
+            var moved = items[i]; items.RemoveAt(i); items.Insert(to, moved);
+            // a device that is not shown now (off, hidden) keeps its place in the saved order; the ones shown take their
+            // places among them in the new order, and any new one goes to the end
+            var shownIds = items.Select(x => x.Id).ToList();
+            var saved = BatteryReader.UserOrder().OrderBy(kv => kv.Value).Select(kv => kv.Key).ToList();
+            var order = new List<string>(); int next = 0;
+            foreach (var sid in saved) order.Add(shownIds.Contains(sid) ? shownIds[next++] : sid);
+            order.AddRange(shownIds.Skip(next));
+            Save("plugins.gadgets.order", order);
+            var slots = snap.Items.Select((x, k) => sortable(x) ? k : -1).Where(k => k >= 0).ToList();
+            for (int n = 0; n < slots.Count; n++) snap.Items[slots[n]] = items[n];
+            reorders++;   // a read already running was sorted the old way: it is not shown (PollSoon reads again)
+            PollSoon();
+        }
+        int reorders;
 
         // a device's own low battery level; null = the general one from Preferences
         public void SetDeviceLow(string id, int? pct)

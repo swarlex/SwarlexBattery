@@ -43,7 +43,7 @@ namespace SwarlexBatteryTests
         {
             // the defaults only: the user's own config.json is never read
             Program_.Init();
-            foreach (var test in new Action[] { Texts, SetupTexts, Atk, RazerMtk, SteelSeries, NovaElite, CloudIIIS, Centurion, GWolves, Jbl, CorsairNxp, Logitech, Names, Versions, LowBattery, Charged, BluetoothIds, AirPodsAds, HistoryLog, Forecast, NoLevelNote, UserChoices, TrayIcon, Estimate, TimeLeft })
+            foreach (var test in new Action[] { Texts, SetupTexts, Atk, RazerMtk, SteelSeries, NovaElite, CloudIIIS, Centurion, GWolves, Jbl, CorsairNxp, Logitech, Names, Versions, LowBattery, Order, Charged, BluetoothIds, AirPodsAds, HistoryLog, Forecast, NoLevelNote, UserChoices, TrayIcon, Estimate, TimeLeft })
             {
                 try { test(); }
                 catch (Exception e) { failed++; Console.WriteLine("FAIL: " + test.Method.Name + " threw " + (e.InnerException ?? e).Message); }
@@ -295,6 +295,30 @@ namespace SwarlexBatteryTests
             Equal(0, BatteryReader.Build(new List<Gadget> { G("m", "mouse", low + 1) }).Notify.Count, "no notice above it");
             Equal(0, BatteryReader.Build(new List<Gadget> { G("m", "mouse", 5, true) }).Notify.Count, "no notice while charging");
             Equal(0, BatteryReader.Build(new List<Gadget> { new Gadget { Id = "m", Name = "m", Kind = "mouse", Pct = 5, Online = false, Asleep = true } }).Notify.Count, "no notice for a sleeping device");
+        }
+
+        static void Order()
+        {
+            // the order set in the panel (Move up / down) comes first, and the tray icon shows its first two
+            var list = new List<Gadget> { G("m", "mouse", 40), G("h", "headphones", 70), G("k", "keyboard", 90) };
+            Func<Snapshot, string> ids = s => string.Join(",", s.Items.Select(x => x.Id));
+            Equal("m,h,k", ids(BatteryReader.Build(list)), "order: mouse, headset, keyboard by default");
+            var keep = Config.Data;
+            try
+            {
+                // as Host.ReorderDevice saves it (a list; "gone" is a device not shown now), set in memory only
+                var copy = new Dictionary<string, object>(Config.Data);
+                var plugins = new Dictionary<string, object>((Dictionary<string, object>)copy["plugins"]);
+                var gadgets = new Dictionary<string, object>((Dictionary<string, object>)plugins["gadgets"]);
+                gadgets["order"] = new List<string> { "gone", "k", "m" }; plugins["gadgets"] = gadgets; copy["plugins"] = plugins; Config.Data = copy;
+                Check(BatteryReader.UserOrder()["k"] == 1, "order: read back as places, a device not shown now keeping its own");
+                var s = BatteryReader.Build(list);
+                Equal("k,m,h", ids(s), "order: the set order first, the rest after in the default order");
+                var tray = s.Icons.FirstOrDefault();
+                Check(tray != null && tray.Rings != null && tray.Rings.Length == 2 && Math.Abs(tray.Rings[0] - 0.9) < 0.001 && Math.Abs(tray.Rings[1] - 0.4) < 0.001,
+                      "order: the tray icon shows the first two (keyboard 90 %, mouse 40 %)");
+            }
+            finally { Config.Data = keep; }
         }
 
         static void Charged()

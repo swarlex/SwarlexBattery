@@ -90,7 +90,7 @@ and keeps your settings; uninstall from **Settings > Apps**.
 | **MCHOSE / AM Infinity / AJAZZ** | M7 / L7 / A7 family, G7; AM Infinity 8K; AJAZZ mice on the 2.4G 8K receiver (AJ159 APEX) |
 | **Audeze / JBL** | Maxwell (and Maxwell 2), Quantum 910 Wireless |
 | **Keyboards** | AULA F75 (2.4 GHz), Keychron (Ultra-Link 8K, M5 mouse), Lofree Hyzen; Razer and Logitech wireless keyboards |
-| **Darmoshark** | M3 4K on the 4K receiver; M3 V2 on the 8K receiver; M3, M3S, N3 |
+| **Darmoshark** | M3 4K on the 4K receiver; M3 V2, M3 8K, M3 Small, N3 PRO, N7 and MotoSpeed X5 on the 8K receiver; M3, M3S, N3 |
 | **Controllers** | PS5 DualSense / Edge, PS4 DualShock 4, Xbox (USB, wireless adapter, Bluetooth), Switch Pro / Joy-Con, 8BitDo, and other pads in Xbox (XInput) mode |
 | **Apple** | AirPods, AirPods Pro, AirPods Max and Beats on Bluetooth (each earbud, in ear or in the case, and the case) |
 | **Others** | Bluetooth devices whose battery Windows shows, laptop battery |

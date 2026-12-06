@@ -588,6 +588,16 @@ namespace SwarlexBattery
             return (id != null && names.TryGetValue(id, out n)) || (own != null && names.TryGetValue(own, out n)) ? n : own;
         }
 
+        // plugins.gadgets.order: device ids in the order set in the panel -> their place (a list in config.json)
+        public static Dictionary<string, int> UserOrder()
+        {
+            var o = new Dictionary<string, int>();
+            var list = Config.Get(S("order")) as System.Collections.IEnumerable;
+            if (list == null || list is string) return o;
+            foreach (var x in list) { var id = x as string; if (id != null && !o.ContainsKey(id)) o[id] = o.Count; }
+            return o;
+        }
+
         static readonly HashSet<string> chargingBelowFull = new HashSet<string>();   // devices seen charging and not yet full
         static readonly HashSet<string> chargingBelow80 = new HashSet<string>();     // the same, for "Remind at 80 %"
 
@@ -603,8 +613,12 @@ namespace SwarlexBattery
             var order = new Dictionary<string, int> { { "mouse", 0 }, { "headphones", 1 }, { "earbuds", 1 }, { "keyboard", 2 }, { "gamepad", 3 } };
             bool showOff = Config.Bool(S("showDisconnected"), false);
             // mouse first, then headset, then the rest; sleeping devices last
+            // disconnected ones last as before; then the order set in the panel (dragged, or Move up / down), devices not in it
+            // after, as before. The tray icon shows the first two, so this is also how the pair in the tray is chosen
+            var mine = UserOrder();
+            Func<Gadget, int> placed = g => g.Id != null && mine.ContainsKey(g.Id) ? mine[g.Id] : int.MaxValue;
             var shown = gadgets.Where(g => g.Hint == null && (g.Online || g.Asleep || showOff))
-                .OrderBy(g => !(g.Online || g.Asleep)).ThenBy(g => order.ContainsKey(g.Kind ?? "") ? order[g.Kind] : 9).ThenBy(g => g.Name).ToList();
+                .OrderBy(g => !(g.Online || g.Asleep)).ThenBy(placed).ThenBy(g => order.ContainsKey(g.Kind ?? "") ? order[g.Kind] : 9).ThenBy(g => g.Name).ToList();
 
             foreach (var g in shown)
             {

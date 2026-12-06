@@ -2,6 +2,14 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
+## Unreleased
+### Added
+- The other mice on Darmoshark's 8K receiver on their cable too: **Darmoshark M3 8K, M3 Small, N3 PRO, N7** and
+  **MotoSpeed X5** (0BDA:FFD5 / FFEF / FFF0 / FFDA / FFD9), with the M3 V2's protocol. Over the receiver they were
+  already read.
+- **Your own order of devices:** drag a device up or down in the panel (or right-click it: *Move up* / *Move down*). The order is kept,
+  and the tray icon shows the first two, so this also picks the pair in the tray.
+
 ## 2.0.16
 ### Added
 - **Darmoshark M3 V2** on its 8K receiver (Realtek, 0BDA:FFE0) and on its cable (0BDA:FFEA): level and charging,
