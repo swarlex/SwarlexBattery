@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwarlexBattery：在 Windows 系統匣中查看無線裝置的電量</title>
+<meta name="description" content="直接從裝置讀取無線滑鼠、鍵盤、耳機、AirPods 和控制器的電量，顯示在 Windows 系統匣中。免費且開放原始碼。">
+<meta property="og:title" content="SwarlexBattery">
+<meta property="og:description" content="直接從裝置讀取無線滑鼠、鍵盤、耳機、AirPods 和控制器的電量，顯示在 Windows 系統匣中。免費且開放原始碼。">
+<meta property="og:image" content="https://swarlex.github.io/SwarlexBattery/social-preview.png">
+<meta property="og:url" content="https://swarlex.github.io/SwarlexBattery/zh-tw/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://swarlex.github.io/SwarlexBattery/zh-tw/">
+<link rel="alternate" hreflang="en" href="https://swarlex.github.io/SwarlexBattery/">
+<link rel="alternate" hreflang="tr" href="https://swarlex.github.io/SwarlexBattery/tr/">
+<link rel="alternate" hreflang="de" href="https://swarlex.github.io/SwarlexBattery/de/">
+<link rel="alternate" hreflang="es" href="https://swarlex.github.io/SwarlexBattery/es/">
+<link rel="alternate" hreflang="it" href="https://swarlex.github.io/SwarlexBattery/it/">
+<link rel="alternate" hreflang="fr" href="https://swarlex.github.io/SwarlexBattery/fr/">
+<link rel="alternate" hreflang="pt-BR" href="https://swarlex.github.io/SwarlexBattery/pt/">
+<link rel="alternate" hreflang="pl" href="https://swarlex.github.io/SwarlexBattery/pl/">
+<link rel="alternate" hreflang="ru" href="https://swarlex.github.io/SwarlexBattery/ru/">
+<link rel="alternate" hreflang="uk" href="https://swarlex.github.io/SwarlexBattery/uk/">
+<link rel="alternate" hreflang="ja" href="https://swarlex.github.io/SwarlexBattery/ja/">
+<link rel="alternate" hreflang="kk" href="https://swarlex.github.io/SwarlexBattery/kk/">
+<link rel="alternate" hreflang="zh-Hans" href="https://swarlex.github.io/SwarlexBattery/zh-cn/">
+<link rel="alternate" hreflang="zh-Hant" href="https://swarlex.github.io/SwarlexBattery/zh-tw/">
+<link rel="alternate" hreflang="x-default" href="https://swarlex.github.io/SwarlexBattery/">
+<link rel="icon" type="image/png" href="../icon.png">
+<style>
+  :root {
+    --bg: #0c0e11; --bg2: #12151a; --card: #161a20; --line: #252a32; --fg: #eef1f5; --muted: #98a1ad;
+    --accent: #3fd16a; --accent-fg: #052410; --warn: #f5a524; --low: #f04a4a; --tray: #1c1f24; --ringtrack: rgba(255,255,255,.18);
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7f9; --bg2: #ffffff; --card: #ffffff; --line: #e2e5ea; --fg: #14181d; --muted: #5a636f;
+            --accent: #1e9646; --accent-fg: #ffffff; --tray: #f3f3f3; --ringtrack: rgba(0,0,0,.16); }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :lang(ja) :is(h1, h2, h3), :lang(zh) :is(h1, h2, h3) { word-break: auto-phrase; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 860px) { .ctas { justify-content: center; } }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .muted { color: var(--muted); }
+
+  header { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(1.4) blur(12px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line); }
+  nav { display: flex; align-items: center; gap: 18px; padding: 12px 0; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; margin-right: auto; }
+  nav .brand img { width: 26px; height: 26px; }
+  nav a.link { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a.link:hover { color: var(--fg); }
+  nav select { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 14px; }
+  @media (max-width: 720px) { nav a.link { display: none; } }
+
+  .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; text-align: center; padding-top: 48px; } }
+  .hero h1 { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.06; margin: 0 0 18px; letter-spacing: -.025em; }
+  .hero p.lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; max-width: 600px; }
+  @media (max-width: 860px) { .hero p.lead { margin-left: auto; margin-right: auto; } }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: transform .15s, box-shadow .15s, background .15s; }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .btn.primary:hover { transform: translateY(-1px); }
+  .btn.ghost { border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--bg2); }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .meta.note { margin-top: 8px; font-size: 13px; }
+  .meta span + span::before { content: "·"; margin: 0 8px; }
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--d, 0) * 90ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+
+  /* the panel above a taskbar strip with the live ring, the clock beside it: how it looks on the desktop */
+  .herovis { display: grid; justify-items: end; gap: 12px; }
+  @media (max-width: 860px) { .herovis { justify-items: center; } }
+  .flyout { width: 100%; max-width: 360px; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.4); display: block; }
+  .herovis .taskbar { width: 100%; max-width: 360px; padding: 12px 18px; }
+  .taskbar { background: var(--tray); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+  .taskbar .clock { font-size: 13px; line-height: 1.25; text-align: right; color: var(--fg); }
+  .taskbar .dots { display: flex; gap: 12px; opacity: .55; }
+  .taskbar .dots i { width: 16px; height: 16px; border-radius: 4px; background: var(--muted); display: block; }
+  .tip { position: relative; }
+  .tip .bubble { position: absolute; bottom: calc(100% + 12px); right: -10px; white-space: nowrap; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+
+  section { padding: 64px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.15; }
+  .lead2 { color: var(--muted); font-size: 17px; margin: 0 0 30px; max-width: 720px; }
+
+  .ringdemo { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; }
+  @media (max-width: 760px) { .ringdemo { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .stage { width: 260px; height: 260px; border-radius: 28px; background: var(--tray); border: 1px solid var(--line); display: grid; place-items: center; }
+  .states { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  @media (max-width: 760px) { .states { justify-content: center; } }
+  .states button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .statetext { font-size: 17px; min-height: 3.2em; max-width: 520px; }
+
+  .panelrow { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .panelrow { grid-template-columns: 1fr; } }
+  .shot { width: 100%; max-width: 420px; border-radius: 12px; box-shadow: 0 22px 60px rgba(0,0,0,.35); justify-self: center; }
+  .shot.wide { max-width: 560px; }
+  .list { display: grid; gap: 16px; }
+  .list div b { display: block; margin-bottom: 2px; }
+  .list div { border-left: 3px solid var(--accent); padding-left: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .search { width: 100%; max-width: 420px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; margin-bottom: 18px; }
+  .devices { display: grid; gap: 10px; }
+  .dev { display: grid; grid-template-columns: 220px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  @media (max-width: 640px) { .dev { grid-template-columns: 1fr; gap: 4px; } }
+  .dev b { font-weight: 650; }
+  .dev span { color: var(--muted); font-size: 15px; }
+  mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 3px; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 18px 56px; position: relative; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+
+  .final { text-align: center; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="../"><img src="../icon.png" alt="">SwarlexBattery</a>
+      <a class="link" href="#ring">圓環</a>
+      <a class="link" href="#features">功能</a>
+      <a class="link" href="#devices">裝置</a>
+      <a class="link" href="#install">安裝</a>
+      <select aria-label="語言" onchange="location.href=this.value"><option value="../">English</option><option value="../tr/">Türkçe</option><option value="../de/">Deutsch</option><option value="../es/">Español</option><option value="../it/">Italiano</option><option value="../fr/">Français</option><option value="../pt/">Português</option><option value="../pl/">Polski</option><option value="../ru/">Русский</option><option value="../uk/">Українська</option><option value="../ja/">日本語</option><option value="../kk/">Қазақша</option><option value="../zh-cn/">简体中文</option><option value="../zh-tw/" selected>繁體中文</option></select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero" id="top">
+      <div>
+        <h1 class="rise" style="--d:0">無線裝置的電量，<br>就在時鐘旁邊。</h1>
+        <p class="lead rise" style="--d:1">SwarlexBattery 透過接收器、線材或藍牙直接讀取滑鼠、耳機、鍵盤和控制器，並把每個電量顯示為 Windows 系統匣中的一個小圓環。關掉廠商軟體，電量照樣看得到。</p>
+        <div class="rise" style="--d:2">
+          <div class="ctas">
+            <a class="btn primary" href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe">下載 Windows 版</a>
+            <a class="btn ghost" href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery.exe">可攜版 exe</a>
+          </div>
+          <div class="meta"><span>Windows 10 / 11</span><span>免費，GPL-3.0</span><span>不需系統管理員權限</span><span>約 400 KB</span></div>
+          <p class="meta note">尚未進行程式碼簽章：首次啟動時如果 SmartScreen 發出警告，請選擇「其他資訊」 &gt; 「仍要執行」。</p>
+        </div>
+      </div>
+      <div class="rise herovis" style="--d:3">
+        <picture>
+          <source srcset="../panel-3-light.png" media="(prefers-color-scheme: light)">
+          <img class="flyout" src="../panel-3-dark.png" alt="左鍵看詳情，右鍵看其他。">
+        </picture>
+        <div class="taskbar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="tip"><svg id="heroRing" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"></svg><div class="bubble" id="heroTip"></div></div>
+          <div class="clock"><span id="clockT">14:30</span><br><span class="muted" id="clockD"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="ring">
+    <div class="wrap">
+      <h2>一個圓環，一目了然。</h2>
+      <p class="lead2">圓環隨電量填滿，顏色和形狀說明其餘一切，就在一個系統匣圖示的大小裡。</p>
+      <div class="ringdemo">
+        <div class="stage"><svg id="bigRing" width="200" height="200" viewBox="0 0 64 64" role="img" aria-label="一個圓環，一目了然。"></svg></div>
+        <div>
+          <div class="states" role="group">
+            <button data-s="ok">良好</button><button data-s="warn">偏低</button><button data-s="low">電量不足</button>
+            <button data-s="charging">充電中</button><button data-s="asleep">休眠</button><button data-s="two">兩個裝置</button>
+          </div>
+          <p class="statetext" id="stateText" aria-live="polite"></p>
+          <p class="meta note">顏色為在偏好設定中開啟「彩色圖示」時的效果。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel">
+    <div class="wrap panelrow">
+      <div>
+        <h2>左鍵看詳情，右鍵看其他。</h2>
+        <p class="lead2">面板列出每個裝置；選單和偏好設定在旁邊開啟，風格與 Windows 11 內建的彈出視窗一致。</p>
+        <div class="list">
+          <div><b>歷史記錄</b><span class="muted">點選裝置即可查看過去 24 小時或 7 天的電量，並標出充電時段。</span></div>
+          <div><b>剩餘時間</b><span class="muted">依每個裝置真實的耗電速度顯示「約剩 6 小時」，充電時顯示「約 40 分鐘後充滿」。</span></div>
+          <div><b>你的排序</b><span class="muted">上下拖曳裝置。前兩個就是系統匣圖示中的那一對。</span></div>
+          <div><b>你的名稱和圖示</b><span class="muted">在裝置上按右鍵即可重新命名、更換圖示、設定個別的提醒電量或隱藏它。</span></div>
+        </div>
+      </div>
+      <picture>
+        <source srcset="../menu-preferences-light.png" media="(prefers-color-scheme: light)">
+        <img class="shot wide" src="../menu-preferences-dark.png" alt="面板列出每個裝置；選單和偏好設定在旁邊開啟，風格與 Windows 11 內建的彈出視窗一致。" loading="lazy">
+      </picture>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>為了不打擾你而設計。</h2>
+      <div class="grid" style="margin-top:26px">
+        <div class="card"><h3>誠實的數字</h3><p>只顯示裝置回報的電量。不回報電量的裝置會說明原因，絕不捏造數值。</p></div>
+        <div class="card"><h3>小巧安靜</h3><p>一個約 400 KB 的 exe，沒有服務，沒有背景小幫手。鎖定畫面時甚至會暫停讀取。</p></div>
+        <div class="card"><h3>實用的提醒</h3><p>電量不足、充電完成，以及可選的 80 % 提醒，讓電池更持久。</p></div>
+        <div class="card"><h3>遊戲時勿擾</h3><p>通知會等全螢幕遊戲結束後再顯示。如果仍想聽到，可以開啟提示音。</p></div>
+        <div class="card"><h3>自動更新</h3><p>新版本來自 GitHub，在取代應用程式之前會先用 SHA-256 驗證。</p></div>
+        <div class="card"><h3>你的語言，你的主題</h3><p>14 種語言，像工作列一樣的淺色或深色，喜歡數字的話還可以在圖示中顯示百分比。</p></div>
+        <div class="card"><h3>與其他應用程式搭配</h3><p>可選的狀態檔可為 Rainmeter、Stream Deck 和你自己的指令碼提供資料。</p></div>
+        <div class="card"><h3>也能可攜使用</h3><p>在 exe 旁放一個空的 portable.txt，設定就會儲存在它的資料夾中，USB 隨身碟上也一樣。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="devices">
+    <div class="wrap">
+      <h2>你的裝置很可能已經支援。</h2>
+      <p class="lead2">透過接收器、線材或藍牙直接讀取。你可以關掉 Synapse、G HUB、iCUE 和網頁驅動程式。</p>
+      <input class="search" id="devSearch" type="search" placeholder="搜尋品牌或型號" aria-label="搜尋品牌或型號">
+      <div class="devices" id="devList"><div class="dev"><b>Razer</b><span>BlackShark V2 HyperSpeed / V2 Pro, Barracuda Pro, wireless Razer mice; DeathStalker V2 Pro, BlackWidow HyperSpeed and V3 Pro keyboards</span></div>
+<div class="dev"><b>Logitech / Astro</b><span>Mice and keyboards on Lightspeed, Unifying and Bolt receivers; G533 / 535 / 633 / 635 / 733 / 933 / 935, G PRO X (2) headsets, G PRO X 2 LIGHTSPEED (Centurion); Astro A50 Gen 5</span></div>
+<div class="dev"><b>SteelSeries</b><span>Arctis Nova 7 / 7X / 7P / 5 / 3, Arctis 7+, Arctis Nova Pro Wireless, Arctis Nova Elite, GameBuds, Arctis 1 / 7 / 7P / 7X / 9 / Pro Wireless (2019); Aerox 3 / 5 / 9, Rival 3 Wireless</span></div>
+<div class="dev"><b>HyperX</b><span>Cloud II Wireless, Cloud II Core Wireless, Cloud III Wireless, Cloud III S Wireless, Cloud Alpha 2</span></div>
+<div class="dev"><b>Corsair</b><span>Void v2 Wireless, Virtuoso Max, HS80 Max; Dark Core RGB Pro SE mouse</span></div>
+<div class="dev"><b>ATK / VXE / Pulsar</b><span>MAD series and mice with the same protocol</span></div>
+<div class="dev"><b>ASUS</b><span>ROG Gladius III, Chakram (X), Keris, Harpe Ace, Spatha X, Pugio II, Strix Impact II Wireless; TUF M4 Wireless and more</span></div>
+<div class="dev"><b>WLmouse / LAMZU / G-Wolves</b><span>Beast X (Max / Mini Pro), Maya X; G-Wolves on the shared 8K receiver (HTS Plus, Lycan, HTXU, Fenrir, HTX Mini, WARG) and the models with a receiver of their own (HSK Pro / Plus / Lite / ACE, HTS, HTX, HTR, HT-S2, Fenrir, VUK, HTM Plus)</span></div>
+<div class="dev"><b>MCHOSE / AM Infinity / AJAZZ</b><span>M7 / L7 / A7 family, G7; AM Infinity 8K; AJAZZ mice on the 2.4G 8K receiver (AJ159 APEX)</span></div>
+<div class="dev"><b>Audeze / JBL</b><span>Maxwell (and Maxwell 2), Quantum 910 Wireless</span></div>
+<div class="dev"><b>Keyboards</b><span>AULA F75 (2.4 GHz), Keychron (Ultra-Link 8K, M5 mouse), Lofree Hyzen; Razer and Logitech wireless keyboards</span></div>
+<div class="dev"><b>Darmoshark</b><span>M3 4K on the 4K receiver; M3 V2, M3 8K, M3 Small, N3 PRO, N7 and MotoSpeed X5 on the 8K receiver; M3, M3S, N3</span></div>
+<div class="dev"><b>Controllers</b><span>PS5 DualSense / Edge, PS4 DualShock 4, Xbox (USB, wireless adapter, Bluetooth), Switch Pro / Joy-Con, 8BitDo, and other pads in Xbox (XInput) mode</span></div>
+<div class="dev"><b>Apple</b><span>AirPods, AirPods Pro, AirPods Max and Beats on Bluetooth (each earbud, in ear or in the case, and the case)</span></div>
+<div class="dev"><b>Others</b><span>Bluetooth devices whose battery Windows shows, laptop battery</span></div></div>
+      <p class="muted" id="devNone" hidden>找不到。它仍可能透過藍牙運作，也可以在下方提出請求。</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>不需系統管理員權限，不需帳號。</h2>
+      <div class="grid" style="margin-top:26px">
+        <div class="card"><h3>安裝程式</h3><p>為你的使用者安裝，新增開始功能表項目，並可隨 Windows 啟動。可在「設定 &gt; 應用程式」中解除安裝。</p></div>
+        <div class="card"><h3>可攜版</h3><p>同一個應用程式，只是一個 exe。可在任何位置執行，同樣會自動更新。</p></div>
+        <div class="card"><h3>已檢查</h3><p>每個版本都在 VirusTotal 上掃描，並附上 SHA-256；每個版本的原始碼都在 GitHub 上。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="add">
+    <div class="wrap">
+      <h2>沒有你的裝置？傳送一份報告。</h2>
+      <ol class="steps"><li>關閉廠商軟體並喚醒裝置。</li><li>在系統匣圖示上按右鍵，選擇「診斷」。</li><li>提交裝置請求並附上報告。不含個人資料：位址和序號都會被遮蔽。</li></ol>
+      <a class="btn ghost" style="margin:6px 0 0" href="https://github.com/swarlex/SwarlexBattery/issues/new?template=device_request.yml">請求支援裝置</a>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>關掉廠商軟體，電量依然在手。</h2>
+      <p style="margin-top:22px"><a class="btn primary" href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe">下載 Windows 版</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <a href="https://github.com/swarlex/SwarlexBattery">原始碼</a>
+      <a href="https://github.com/swarlex/SwarlexBattery/releases">版本</a>
+      <a href="https://github.com/swarlex/SwarlexBattery/blob/main/docs/PRIVACY.md">隱私權</a>
+      <a href="https://github.com/swarlex/SwarlexBattery#code-signing-policy">程式碼簽章原則</a>
+      <a href="https://github.com/swarlex/SwarlexBattery/blob/main/LICENSE">GPL-3.0 授權</a>
+    </div>
+    <p>SwarlexBattery 與本頁提及的任何品牌均無關聯。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var T = {"ok":"滿環即滿電。開啟「彩色圖示」後，電量充足時顯示綠色。","warn":"距離提醒電量還有 10 個點時圓環變為橘色，電量不足絕不會讓你措手不及。","low":"達到提醒電量時圓環變紅，並透過一次通知告訴你是哪個裝置。","charging":"出現閃電標誌，圓環一遍遍填滿，直到裝置充滿。","asleep":"休眠的裝置會以暗色保留最後的電量，直到它被喚醒。","two":"左半邊是滑鼠，右半邊是耳機：一個圖示顯示兩顆電池。在面板中拖曳裝置即可選擇這一對。","tip":"滑鼠 72%  |  耳機 38%"};
+  var css = getComputedStyle(document.documentElement);
+  function v(n) { return css.getPropertyValue(n).trim(); }
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  // the same drawing as the app's tray icon: a ring for the level around a pictogram, a bolt while charging
+  var MOUSE = "M32 18c-6 0-10 4.5-10 10.5v8c0 6.5 4.5 11.5 10 11.5s10-5 10-11.5v-8C42 22.5 38 18 32 18zm0 3v8";
+  var HEAD = "M20 36v-4a12 12 0 0 1 24 0v4M18 35h5v10h-5zM41 35h5v10h-5z";
+  var BOLT = "M35 16 23 34h8l-3 14 13-19h-8z";
+  function arc(cx, cy, r, a0, a1) {
+    var p0 = [cx + r * Math.cos(a0), cy + r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), cy + r * Math.sin(a1)];
+    var large = Math.abs(a1 - a0) > Math.PI ? 1 : 0, sweep = a1 > a0 ? 1 : 0;
+    return "M" + p0[0] + " " + p0[1] + " A" + r + " " + r + " 0 " + large + " " + sweep + " " + p1[0] + " " + p1[1];
+  }
+  function draw(svg, st, level) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var fg = v("--fg"), color = st === "warn" ? v("--warn") : st === "low" ? v("--low") : st === "charging" || st === "ok" ? v("--accent") : fg;
+    var g = el("g", { opacity: st === "asleep" ? ".45" : "1" }); svg.appendChild(g);
+    var w = 7, r = 27;
+    if (st === "two") {
+      var gap = 16 * Math.PI / 180, start = Math.PI / 2;
+      [[1, .72, fg], [-1, .38, v("--warn")]].forEach(function (h) {
+        var a0 = start + h[0] * gap, a1 = start + h[0] * (Math.PI - gap);
+        g.appendChild(el("path", { d: arc(32, 32, r, a0, a1), fill: "none", stroke: v("--ringtrack"), "stroke-width": w, "stroke-linecap": "round" }));
+        g.appendChild(el("path", { d: arc(32, 32, r, a0, a0 + h[0] * (Math.PI - 2 * gap) * h[1]), fill: "none", stroke: h[2], "stroke-width": w, "stroke-linecap": "round" }));
+      });
+      // a battery outline in the middle, like the app's combined icon
+      g.appendChild(el("rect", { x: 26, y: 23, width: 12, height: 20, rx: 2.5, fill: "none", stroke: fg, "stroke-width": 3 }));
+      g.appendChild(el("rect", { x: 29.5, y: 19.5, width: 5, height: 3, rx: 1, fill: fg }));
+      return;
+    }
+    g.appendChild(el("circle", { cx: 32, cy: 32, r: r, fill: "none", stroke: v("--ringtrack"), "stroke-width": w }));
+    if (level > 0) {
+      var a = -Math.PI / 2, b = a + 2 * Math.PI * Math.min(level, .999);
+      g.appendChild(el("path", { d: arc(32, 32, r, a, b), fill: "none", stroke: color, "stroke-width": w, "stroke-linecap": "round" }));
+    }
+    if (st === "charging") g.appendChild(el("path", { d: BOLT, fill: color }));
+    else g.appendChild(el("path", { d: st === "warn" || st === "low" ? HEAD : MOUSE, fill: "none", stroke: st === "low" || st === "warn" ? color : fg, "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  }
+  var levels = { ok: .86, warn: .24, low: .12, charging: .55, asleep: .64, two: 0 };
+  var big = document.getElementById("bigRing"), hero = document.getElementById("heroRing"), text = document.getElementById("stateText");
+  var cur = "ok", fillT = 0, timer = null;
+  function show(st) {
+    cur = st;
+    document.querySelectorAll(".states button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-s") === st ? "true" : "false"); });
+    text.textContent = T[st];
+    clearInterval(timer); timer = null;
+    if (st === "charging" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fillT = 0;
+      timer = setInterval(function () { fillT = (fillT + 1) % 14; var t = Math.min(1, fillT / 10); draw(big, st, levels.charging + (1 - levels.charging) * t); }, 110);
+    }
+    draw(big, st, levels[st]);
+  }
+  document.querySelectorAll(".states button").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-s")); }); });
+  show("ok");
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { show(cur); draw(hero, "two", 0); });
+
+  // the hero's tray: two devices in one icon, with its tooltip
+  draw(hero, "two", 0);
+  document.getElementById("heroTip").textContent = T.tip;
+  var now = new Date();
+  document.getElementById("clockT").textContent = now.toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("clockD").textContent = now.toLocaleDateString(document.documentElement.lang);
+
+  // the device list filters as you type
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".dev")), none = document.getElementById("devNone");
+  rows.forEach(function (r) { r.dataset.html = r.innerHTML; });
+  document.getElementById("devSearch").addEventListener("input", function (e) {
+    var q = e.target.value.trim().toLowerCase(), n = 0;
+    rows.forEach(function (r) {
+      r.innerHTML = r.dataset.html;
+      var hit = !q || (r.firstChild.textContent + " " + r.lastChild.textContent).toLowerCase().indexOf(q) >= 0;
+      r.hidden = !hit; if (hit) n++;
+      if (hit && q) {
+        var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), nodes = [], t;
+        while ((t = w.nextNode())) nodes.push(t);
+        nodes.forEach(function (node) {
+          var i = node.nodeValue.toLowerCase().indexOf(q); if (i < 0) return;
+          var m = document.createElement("mark"), rest = node.splitText(i); rest.splitText(q.length);
+          m.textContent = rest.nodeValue; rest.parentNode.replaceChild(m, rest);
+        });
+      }
+    });
+    none.hidden = n > 0;
+  });
+})();
+</script>
+</body>
+</html>

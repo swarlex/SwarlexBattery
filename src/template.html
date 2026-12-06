@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="{{_htmlLang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="SwarlexBattery">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://swarlex.github.io/SwarlexBattery/social-preview.png">
+<meta property="og:url" content="{{_url}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{_url}}">
+{{{_alternates}}}
+<link rel="icon" type="image/png" href="{{_root}}icon.png">
+<style>
+  :root {
+    --bg: #0c0e11; --bg2: #12151a; --card: #161a20; --line: #252a32; --fg: #eef1f5; --muted: #98a1ad;
+    --accent: #3fd16a; --accent-fg: #052410; --warn: #f5a524; --low: #f04a4a; --tray: #1c1f24; --ringtrack: rgba(255,255,255,.18);
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7f9; --bg2: #ffffff; --card: #ffffff; --line: #e2e5ea; --fg: #14181d; --muted: #5a636f;
+            --accent: #1e9646; --accent-fg: #ffffff; --tray: #f3f3f3; --ringtrack: rgba(0,0,0,.16); }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :lang(ja) :is(h1, h2, h3), :lang(zh) :is(h1, h2, h3) { word-break: auto-phrase; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 860px) { .ctas { justify-content: center; } }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .muted { color: var(--muted); }
+
+  header { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(1.4) blur(12px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line); }
+  nav { display: flex; align-items: center; gap: 18px; padding: 12px 0; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; margin-right: auto; }
+  nav .brand img { width: 26px; height: 26px; }
+  nav a.link { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a.link:hover { color: var(--fg); }
+  nav select { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 14px; }
+  @media (max-width: 720px) { nav a.link { display: none; } }
+
+  .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; text-align: center; padding-top: 48px; } }
+  .hero h1 { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.06; margin: 0 0 18px; letter-spacing: -.025em; }
+  .hero p.lead { font-size: 18px; color: var(--muted); margin: 0 0 28px; max-width: 600px; }
+  @media (max-width: 860px) { .hero p.lead { margin-left: auto; margin-right: auto; } }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: transform .15s, box-shadow .15s, background .15s; }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .btn.primary:hover { transform: translateY(-1px); }
+  .btn.ghost { border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--bg2); }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .meta.note { margin-top: 8px; font-size: 13px; }
+  .meta span + span::before { content: "·"; margin: 0 8px; }
+  .rise { opacity: 0; transform: translateY(14px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--d, 0) * 90ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+
+  /* the panel above a taskbar strip with the live ring, the clock beside it: how it looks on the desktop */
+  .herovis { display: grid; justify-items: end; gap: 12px; }
+  @media (max-width: 860px) { .herovis { justify-items: center; } }
+  .flyout { width: 100%; max-width: 360px; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.4); display: block; }
+  .herovis .taskbar { width: 100%; max-width: 360px; padding: 12px 18px; }
+  .taskbar { background: var(--tray); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+  .taskbar .clock { font-size: 13px; line-height: 1.25; text-align: right; color: var(--fg); }
+  .taskbar .dots { display: flex; gap: 12px; opacity: .55; }
+  .taskbar .dots i { width: 16px; height: 16px; border-radius: 4px; background: var(--muted); display: block; }
+  .tip { position: relative; }
+  .tip .bubble { position: absolute; bottom: calc(100% + 12px); right: -10px; white-space: nowrap; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+
+  section { padding: 64px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 10px; letter-spacing: -.015em; line-height: 1.15; }
+  .lead2 { color: var(--muted); font-size: 17px; margin: 0 0 30px; max-width: 720px; }
+
+  .ringdemo { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center; }
+  @media (max-width: 760px) { .ringdemo { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .stage { width: 260px; height: 260px; border-radius: 28px; background: var(--tray); border: 1px solid var(--line); display: grid; place-items: center; }
+  .states { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  @media (max-width: 760px) { .states { justify-content: center; } }
+  .states button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .statetext { font-size: 17px; min-height: 3.2em; max-width: 520px; }
+
+  .panelrow { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .panelrow { grid-template-columns: 1fr; } }
+  .shot { width: 100%; max-width: 420px; border-radius: 12px; box-shadow: 0 22px 60px rgba(0,0,0,.35); justify-self: center; }
+  .shot.wide { max-width: 560px; }
+  .list { display: grid; gap: 16px; }
+  .list div b { display: block; margin-bottom: 2px; }
+  .list div { border-left: 3px solid var(--accent); padding-left: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .search { width: 100%; max-width: 420px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; margin-bottom: 18px; }
+  .devices { display: grid; gap: 10px; }
+  .dev { display: grid; grid-template-columns: 220px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  @media (max-width: 640px) { .dev { grid-template-columns: 1fr; gap: 4px; } }
+  .dev b { font-weight: 650; }
+  .dev span { color: var(--muted); font-size: 15px; }
+  mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; border-radius: 3px; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  ol.steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 18px 56px; position: relative; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+
+  .final { text-align: center; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="{{_home}}"><img src="{{_root}}icon.png" alt="">SwarlexBattery</a>
+      <a class="link" href="#ring">{{navRing}}</a>
+      <a class="link" href="#features">{{navFeatures}}</a>
+      <a class="link" href="#devices">{{navDevices}}</a>
+      <a class="link" href="#install">{{navInstall}}</a>
+      <select aria-label="{{language}}" onchange="location.href=this.value">{{{_langOptions}}}</select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero" id="top">
+      <div>
+        <h1 class="rise" style="--d:0">{{{heroTitle}}}</h1>
+        <p class="lead rise" style="--d:1">{{heroLead}}</p>
+        <div class="rise" style="--d:2">
+          <div class="ctas">
+            <a class="btn primary" href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe">{{download}}</a>
+            <a class="btn ghost" href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery.exe">{{portable}}</a>
+          </div>
+          <div class="meta"><span>{{heroMeta1}}</span><span>{{heroMeta2}}</span><span>{{heroMeta3}}</span><span>{{heroMeta4}}</span></div>
+          <p class="meta note">{{smartscreen}}</p>
+        </div>
+      </div>
+      <div class="rise herovis" style="--d:3">
+        <picture>
+          <source srcset="{{_root}}panel-3-light.png" media="(prefers-color-scheme: light)">
+          <img class="flyout" src="{{_root}}panel-3-dark.png" alt="{{panelTitle}}">
+        </picture>
+        <div class="taskbar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="tip"><svg id="heroRing" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"></svg><div class="bubble" id="heroTip"></div></div>
+          <div class="clock"><span id="clockT">14:30</span><br><span class="muted" id="clockD"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="ring">
+    <div class="wrap">
+      <h2>{{ringTitle}}</h2>
+      <p class="lead2">{{ringLead}}</p>
+      <div class="ringdemo">
+        <div class="stage"><svg id="bigRing" width="200" height="200" viewBox="0 0 64 64" role="img" aria-label="{{ringTitle}}"></svg></div>
+        <div>
+          <div class="states" role="group">
+            <button data-s="ok">{{stOk}}</button><button data-s="warn">{{stWarn}}</button><button data-s="low">{{stLow}}</button>
+            <button data-s="charging">{{stCharging}}</button><button data-s="asleep">{{stAsleep}}</button><button data-s="two">{{stTwo}}</button>
+          </div>
+          <p class="statetext" id="stateText" aria-live="polite"></p>
+          <p class="meta note">{{ringNote}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel">
+    <div class="wrap panelrow">
+      <div>
+        <h2>{{panelTitle}}</h2>
+        <p class="lead2">{{panelLead}}</p>
+        <div class="list">
+          <div><b>{{panel1T}}</b><span class="muted">{{panel1}}</span></div>
+          <div><b>{{panel2T}}</b><span class="muted">{{panel2}}</span></div>
+          <div><b>{{panel3T}}</b><span class="muted">{{panel3}}</span></div>
+          <div><b>{{panel4T}}</b><span class="muted">{{panel4}}</span></div>
+        </div>
+      </div>
+      <picture>
+        <source srcset="{{_root}}menu-preferences-light.png" media="(prefers-color-scheme: light)">
+        <img class="shot wide" src="{{_root}}menu-preferences-dark.png" alt="{{panelLead}}" loading="lazy">
+      </picture>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>{{featTitle}}</h2>
+      <div class="grid" style="margin-top:26px">
+        <div class="card"><h3>{{f1T}}</h3><p>{{f1}}</p></div>
+        <div class="card"><h3>{{f2T}}</h3><p>{{f2}}</p></div>
+        <div class="card"><h3>{{f3T}}</h3><p>{{f3}}</p></div>
+        <div class="card"><h3>{{f4T}}</h3><p>{{f4}}</p></div>
+        <div class="card"><h3>{{f5T}}</h3><p>{{f5}}</p></div>
+        <div class="card"><h3>{{f6T}}</h3><p>{{f6}}</p></div>
+        <div class="card"><h3>{{f7T}}</h3><p>{{f7}}</p></div>
+        <div class="card"><h3>{{f8T}}</h3><p>{{f8}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="devices">
+    <div class="wrap">
+      <h2>{{devTitle}}</h2>
+      <p class="lead2">{{devLead}}</p>
+      <input class="search" id="devSearch" type="search" placeholder="{{devSearch}}" aria-label="{{devSearch}}">
+      <div class="devices" id="devList">{{{_devices}}}</div>
+      <p class="muted" id="devNone" hidden>{{devNone}}</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>{{instTitle}}</h2>
+      <div class="grid" style="margin-top:26px">
+        <div class="card"><h3>{{inst1T}}</h3><p>{{inst1}}</p></div>
+        <div class="card"><h3>{{inst2T}}</h3><p>{{inst2}}</p></div>
+        <div class="card"><h3>{{inst3T}}</h3><p>{{inst3}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="add">
+    <div class="wrap">
+      <h2>{{addTitle}}</h2>
+      <ol class="steps"><li>{{add1}}</li><li>{{add2}}</li><li>{{add3}}</li></ol>
+      <a class="btn ghost" style="margin:6px 0 0" href="https://github.com/swarlex/SwarlexBattery/issues/new?template=device_request.yml">{{addBtn}}</a>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>{{finalTitle}}</h2>
+      <p style="margin-top:22px"><a class="btn primary" href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe">{{download}}</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <a href="https://github.com/swarlex/SwarlexBattery">{{footSource}}</a>
+      <a href="https://github.com/swarlex/SwarlexBattery/releases">{{footReleases}}</a>
+      <a href="https://github.com/swarlex/SwarlexBattery/blob/main/docs/PRIVACY.md">{{footPrivacy}}</a>
+      <a href="https://github.com/swarlex/SwarlexBattery#code-signing-policy">{{footSigning}}</a>
+      <a href="https://github.com/swarlex/SwarlexBattery/blob/main/LICENSE">{{footLicense}}</a>
+    </div>
+    <p>{{footNote}}</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var T = {{{_stateTexts}}};
+  var css = getComputedStyle(document.documentElement);
+  function v(n) { return css.getPropertyValue(n).trim(); }
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+  // the same drawing as the app's tray icon: a ring for the level around a pictogram, a bolt while charging
+  var MOUSE = "M32 18c-6 0-10 4.5-10 10.5v8c0 6.5 4.5 11.5 10 11.5s10-5 10-11.5v-8C42 22.5 38 18 32 18zm0 3v8";
+  var HEAD = "M20 36v-4a12 12 0 0 1 24 0v4M18 35h5v10h-5zM41 35h5v10h-5z";
+  var BOLT = "M35 16 23 34h8l-3 14 13-19h-8z";
+  function arc(cx, cy, r, a0, a1) {
+    var p0 = [cx + r * Math.cos(a0), cy + r * Math.sin(a0)], p1 = [cx + r * Math.cos(a1), cy + r * Math.sin(a1)];
+    var large = Math.abs(a1 - a0) > Math.PI ? 1 : 0, sweep = a1 > a0 ? 1 : 0;
+    return "M" + p0[0] + " " + p0[1] + " A" + r + " " + r + " 0 " + large + " " + sweep + " " + p1[0] + " " + p1[1];
+  }
+  function draw(svg, st, level) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var fg = v("--fg"), color = st === "warn" ? v("--warn") : st === "low" ? v("--low") : st === "charging" || st === "ok" ? v("--accent") : fg;
+    var g = el("g", { opacity: st === "asleep" ? ".45" : "1" }); svg.appendChild(g);
+    var w = 7, r = 27;
+    if (st === "two") {
+      var gap = 16 * Math.PI / 180, start = Math.PI / 2;
+      [[1, .72, fg], [-1, .38, v("--warn")]].forEach(function (h) {
+        var a0 = start + h[0] * gap, a1 = start + h[0] * (Math.PI - gap);
+        g.appendChild(el("path", { d: arc(32, 32, r, a0, a1), fill: "none", stroke: v("--ringtrack"), "stroke-width": w, "stroke-linecap": "round" }));
+        g.appendChild(el("path", { d: arc(32, 32, r, a0, a0 + h[0] * (Math.PI - 2 * gap) * h[1]), fill: "none", stroke: h[2], "stroke-width": w, "stroke-linecap": "round" }));
+      });
+      // a battery outline in the middle, like the app's combined icon
+      g.appendChild(el("rect", { x: 26, y: 23, width: 12, height: 20, rx: 2.5, fill: "none", stroke: fg, "stroke-width": 3 }));
+      g.appendChild(el("rect", { x: 29.5, y: 19.5, width: 5, height: 3, rx: 1, fill: fg }));
+      return;
+    }
+    g.appendChild(el("circle", { cx: 32, cy: 32, r: r, fill: "none", stroke: v("--ringtrack"), "stroke-width": w }));
+    if (level > 0) {
+      var a = -Math.PI / 2, b = a + 2 * Math.PI * Math.min(level, .999);
+      g.appendChild(el("path", { d: arc(32, 32, r, a, b), fill: "none", stroke: color, "stroke-width": w, "stroke-linecap": "round" }));
+    }
+    if (st === "charging") g.appendChild(el("path", { d: BOLT, fill: color }));
+    else g.appendChild(el("path", { d: st === "warn" || st === "low" ? HEAD : MOUSE, fill: "none", stroke: st === "low" || st === "warn" ? color : fg, "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  }
+  var levels = { ok: .86, warn: .24, low: .12, charging: .55, asleep: .64, two: 0 };
+  var big = document.getElementById("bigRing"), hero = document.getElementById("heroRing"), text = document.getElementById("stateText");
+  var cur = "ok", fillT = 0, timer = null;
+  function show(st) {
+    cur = st;
+    document.querySelectorAll(".states button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-s") === st ? "true" : "false"); });
+    text.textContent = T[st];
+    clearInterval(timer); timer = null;
+    if (st === "charging" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      fillT = 0;
+      timer = setInterval(function () { fillT = (fillT + 1) % 14; var t = Math.min(1, fillT / 10); draw(big, st, levels.charging + (1 - levels.charging) * t); }, 110);
+    }
+    draw(big, st, levels[st]);
+  }
+  document.querySelectorAll(".states button").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-s")); }); });
+  show("ok");
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { show(cur); draw(hero, "two", 0); });
+
+  // the hero's tray: two devices in one icon, with its tooltip
+  draw(hero, "two", 0);
+  document.getElementById("heroTip").textContent = T.tip;
+  var now = new Date();
+  document.getElementById("clockT").textContent = now.toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" });
+  document.getElementById("clockD").textContent = now.toLocaleDateString(document.documentElement.lang);
+
+  // the device list filters as you type
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".dev")), none = document.getElementById("devNone");
+  rows.forEach(function (r) { r.dataset.html = r.innerHTML; });
+  document.getElementById("devSearch").addEventListener("input", function (e) {
+    var q = e.target.value.trim().toLowerCase(), n = 0;
+    rows.forEach(function (r) {
+      r.innerHTML = r.dataset.html;
+      var hit = !q || (r.firstChild.textContent + " " + r.lastChild.textContent).toLowerCase().indexOf(q) >= 0;
+      r.hidden = !hit; if (hit) n++;
+      if (hit && q) {
+        var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), nodes = [], t;
+        while ((t = w.nextNode())) nodes.push(t);
+        nodes.forEach(function (node) {
+          var i = node.nodeValue.toLowerCase().indexOf(q); if (i < 0) return;
+          var m = document.createElement("mark"), rest = node.splitText(i); rest.splitText(q.length);
+          m.textContent = rest.nodeValue; rest.parentNode.replaceChild(m, rest);
+        });
+      }
+    });
+    none.hidden = n > 0;
+  });
+})();
+</script>
+</body>
+</html>
