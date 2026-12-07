@@ -21,10 +21,7 @@ A ring for your mouse, headset, keyboard and controller, read straight from the 
 </div>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/readme/taskbar-light.svg">
-    <img src="docs/readme/taskbar-dark.svg" width="640" alt="The tray icon: the left half of the ring is the mouse, the right half the headset; its tooltip shows both levels and the time left">
-  </picture>
+  <img src="docs/readme/tray-real.png" width="540" alt="A screenshot of the tray icon on Windows 11: the left half of the ring is the headset, the right half the mouse; its tooltip shows both levels and the time left">
 </p>
 
 <p align="center">
