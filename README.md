@@ -21,6 +21,13 @@ A ring for your mouse, headset, keyboard and controller, read straight from the 
 </div>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/taskbar-light.svg">
+    <img src="docs/readme/taskbar-dark.svg" width="700" alt="The tray with one icon per device: a mouse at 100 %, a charging keyboard, a headset at 38 % with its tooltip, and a controller at 12 %">
+  </picture>
+</p>
+
+<p align="center">
   <a href="#install">Install</a> · <a href="#supported-devices">Supported devices</a> ·
   <a href="docs/CHANGELOG.md">Changelog</a> · <a href="#license">License</a>
 </p>
