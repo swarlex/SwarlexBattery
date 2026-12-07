@@ -175,6 +175,15 @@ namespace SwarlexBattery
             return Strings.T("fullInH", hours < 10 ? Math.Round(hours * 2) / 2 : Math.Round(hours));
         }
 
+        // the tooltip's time left, short: " (6 h)" (no estimate when "Estimated time left" is off: HoursLeft stays -1)
+        static string TipLeft(Gadget g)
+        {
+            if (!(g.HoursLeft > 0) || !g.Online || g.Charging) return "";
+            int min = Math.Max(5, (int)Math.Round(g.HoursLeft * 12) * 5);
+            double h = g.HoursLeft;
+            return " (" + (min < 60 ? Strings.T("shortM", min) : Strings.T("shortH", h < 10 ? Math.Max(1, Math.Round(h * 2) / 2) : Math.Round(h))) + ")";
+        }
+
         public static string TimeLeft(double hours)
         {
             if (hours < 1) return Strings.T("timeLeftM", Math.Max(5, (int)Math.Round(hours * 12) * 5));
@@ -666,7 +675,10 @@ namespace SwarlexBattery
                 var label = new Dictionary<string, string> { { "mouse", Strings.T("kindMouse") }, { "headphones", Strings.T("kindHeadset") }, { "earbuds", Strings.T("kindHeadset") }, { "keyboard", Strings.T("kindKeyboard") }, { "gamepad", Strings.T("kindController") } };
                 var pair = shown.Take(2).ToList();
                 var parts = shown.Select(g => (label.ContainsKey(g.Kind ?? "") ? label[g.Kind] : g.Name) + " " + (g.Approx ? "~" : "") + g.Pct + "%" +
-                    (g.Charging && g.Pct >= 100 ? Strings.T("shortFull") : g.Charging ? Strings.T("shortCharging") : !g.Online ? Strings.T("shortAsleep") : ""));
+                    (g.Charging && g.Pct >= 100 ? Strings.T("shortFull") : g.Charging ? Strings.T("shortCharging") : !g.Online ? Strings.T("shortAsleep") : "")).ToList();
+                // with the time left when it still fits Windows' 63 characters: every device's level comes first
+                var timed = shown.Select((g, i) => parts[i] + TipLeft(g)).ToList();
+                if (string.Join("  |  ", timed).Length <= 63) parts = timed;
                 snap.Icons.Add(new TraySpec {
                     Id = "all", Icon = pair.Count == 1 ? (pair[0].Glyph ?? IconFor(pair[0].Kind)) : "E83F",
                     Rings = pair.Select(g => g.Pct / 100.0).ToArray(), RingCharging = pair.Select(g => g.Charging && g.Pct < 100).ToArray(),
@@ -682,7 +694,7 @@ namespace SwarlexBattery
                         Id = g.Id, Icon = g.Glyph ?? IconFor(g.Kind), Ring = g.Pct / 100.0, RingCharging = new[] { g.Charging && g.Pct < 100 },
                         State = g.Pct <= lowFor(g) && !g.Charging ? "error" : g.Pct <= lowFor(g) + 10 && !g.Charging ? "warn" : "ok",
                         Charging = g.Charging, Dim = !g.Online, Percent = g.Online && !g.Approx ? g.Pct : -1,
-                        Tooltip = g.Name + ": " + (g.Approx ? "~" : "") + g.Pct + "%" + (g.Charging && g.Pct >= 100 ? Strings.T("tipFull") : g.Charging ? Strings.T("tipCharging") : g.Asleep ? Strings.T("tipAsleep") : !g.Online ? Strings.T("tipNotConnected") : "") });
+                        Tooltip = g.Name + ": " + (g.Approx ? "~" : "") + g.Pct + "%" + (g.Charging && g.Pct >= 100 ? Strings.T("tipFull") : g.Charging ? Strings.T("tipCharging") : g.Asleep ? Strings.T("tipAsleep") : !g.Online ? Strings.T("tipNotConnected") : TipLeft(g)) });
             }
             // nothing found yet: one dim battery icon keeps the menu (and Exit) reachable
             // (same id as the combined icon: the tray keeps its place instead of a new icon appearing)

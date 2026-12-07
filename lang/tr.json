@@ -139,5 +139,14 @@
   "histAhead7d": "+42 saat",
   "fullInM": "yaklaşık {0} dakikada dolar",
   "fullInH": "yaklaşık {0} saatte dolar",
-  "almostFull": "neredeyse dolu"
+  "almostFull": "neredeyse dolu",
+  "thinRing": "İnce halka",
+  "thinRingNote": "simgenin etrafında daha ince bir halka",
+  "iconColorOpt": "Simge rengi: {0}",
+  "iconWhite": "Beyaz",
+  "iconBlack": "Siyah",
+  "iconColorAutoSub": "görev çubuğunun açık ya da koyu rengine uyar",
+  "iconColorFixedSub": "saydam görev çubuğu için (TranslucentTB)",
+  "shortH": "{0} sa",
+  "shortM": "{0} dk"
 }

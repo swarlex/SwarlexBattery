@@ -36,6 +36,7 @@ namespace SwarlexBattery
         Window side; IntPtr sideHwnd; ScrollViewer sideScroll; bool sideOpen;
         bool hiddenOpen;                          // the menu's list of hidden devices is expanded
         string renaming;                          // the panel: the device whose name is being edited
+        string panelFrom;                         // the tray icon that opened the panel (a device's id, "all" or null)
         string graphFor; bool graphWeek;          // the panel: a device's battery history shown (a click), over 24 h or 7 days
         long graphHover;                          // the time under the pointer in the graph (0: none); kept when the panel redraws
         string reveal;                            // what a click just opened ("graph:id", "hidden"): drawn with a fade once
@@ -467,11 +468,17 @@ namespace SwarlexBattery
         // the click that deactivated (and closed) the flyout must not reopen it
         bool JustClosed(string what) { return lastClosed == what && (DateTime.Now - lastClosedAt).TotalMilliseconds < 400; }
 
-        public void TogglePanel()
+        // device: the id of the tray icon clicked; a device's own icon (Separate icon per device) opens with its history
+        public void TogglePanel(string device = null)
         {
+            bool own = device != null && device != "all";
+            // another device's icon while the panel is open (or was just closed by that click): its history instead
+            if (Open == "panel" && own && device != panelFrom) { panelFrom = device; graphFor = device; graphHover = 0; RenderPanel(true); return; }
             if (Open == "panel") { Close(); return; }
-            if (JustClosed("panel")) return;
+            if (JustClosed("panel") && !(own && device != panelFrom)) return;
             Open = "panel";
+            panelFrom = device;
+            if (own) { graphFor = device; graphHover = 0; }
             ApplyTheme();
             CloseSide();   // Preferences belong to the menu
             renaming = null;
@@ -1070,6 +1077,10 @@ namespace SwarlexBattery
             root.Children.Add(toggle(Strings.T("separateIcons"), "plugins.gadgets.combine", true, "separateIconsNote", true));
             root.Children.Add(toggle(Strings.T("iconPercent"), "iconPercent", false, "iconPercentNote", false));
             root.Children.Add(toggle(Strings.T("colorIcon"), "monochrome", true, "colorIconNote", true));
+            root.Children.Add(toggle(Strings.T("thinRing"), "thinRing", false, "thinRingNote", false));
+            var ic = Config.Str("iconColor", "auto");
+            root.Children.Add(MenuRow(null, Strings.T("iconColorOpt", Strings.T(ic == "white" ? "iconWhite" : ic == "black" ? "iconBlack" : "themeAuto")),
+                () => { host.NextIconColor(); redo(); }, false, Strings.T(ic == "white" || ic == "black" ? "iconColorFixedSub" : "iconColorAutoSub")));
             root.Children.Add(toggle(Strings.T("chargeAnim"), "chargeAnimation", true, "chargeAnimNote", false));
             root.Children.Add(toggle(Strings.T("openAnim"), "openAnimation", true, "openAnimNote", false));
             // the theme: automatic -> light -> dark. Each has a note, so the row (and the window) keeps its height: a

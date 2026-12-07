@@ -139,5 +139,14 @@
   "histAhead7d": "+42 godz.",
   "fullInM": "pełna za ok. {0} min",
   "fullInH": "pełna za ok. {0} godz.",
-  "almostFull": "prawie pełna"
+  "almostFull": "prawie pełna",
+  "thinRing": "Cienki pierścień",
+  "thinRingNote": "cieńszy pierścień wokół ikony",
+  "iconColorOpt": "Kolor ikony: {0}",
+  "iconWhite": "Biały",
+  "iconBlack": "Czarny",
+  "iconColorAutoSub": "jak jasny lub ciemny pasek zadań",
+  "iconColorFixedSub": "dla przezroczystego paska zadań (TranslucentTB)",
+  "shortH": "{0} godz.",
+  "shortM": "{0} min"
 }

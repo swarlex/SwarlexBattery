@@ -139,5 +139,14 @@
   "histAhead7d": "+42 小時",
   "fullInM": "約 {0} 分鐘後充滿",
   "fullInH": "約 {0} 小時後充滿",
-  "almostFull": "快充滿了"
+  "almostFull": "快充滿了",
+  "thinRing": "細圓環",
+  "thinRingNote": "圖示周圍的圓環更細",
+  "iconColorOpt": "圖示顏色：{0}",
+  "iconWhite": "白色",
+  "iconBlack": "黑色",
+  "iconColorAutoSub": "跟隨工作列的淺色或深色",
+  "iconColorFixedSub": "適用於透明工作列 (TranslucentTB)",
+  "shortH": "{0} 小時",
+  "shortM": "{0} 分鐘"
 }

@@ -139,5 +139,14 @@
   "histAhead7d": "+42 時間",
   "fullInM": "約 {0} 分で満充電",
   "fullInH": "約 {0} 時間で満充電",
-  "almostFull": "ほぼ満充電"
+  "almostFull": "ほぼ満充電",
+  "thinRing": "細いリング",
+  "thinRingNote": "アイコンのまわりのリングを細く",
+  "iconColorOpt": "アイコンの色: {0}",
+  "iconWhite": "白",
+  "iconBlack": "黒",
+  "iconColorAutoSub": "タスクバーのライト/ダークに合わせます",
+  "iconColorFixedSub": "透明なタスクバー向け (TranslucentTB)",
+  "shortH": "{0} 時間",
+  "shortM": "{0} 分"
 }

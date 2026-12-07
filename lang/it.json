@@ -139,5 +139,14 @@
   "histAhead7d": "+42 h",
   "fullInM": "carica in circa {0} min",
   "fullInH": "carica in circa {0} h",
-  "almostFull": "quasi carica"
+  "almostFull": "quasi carica",
+  "thinRing": "Anello sottile",
+  "thinRingNote": "un anello più sottile intorno all'icona",
+  "iconColorOpt": "Colore icona: {0}",
+  "iconWhite": "Bianco",
+  "iconBlack": "Nero",
+  "iconColorAutoSub": "segue il colore chiaro o scuro della barra delle applicazioni",
+  "iconColorFixedSub": "per una barra delle applicazioni trasparente (TranslucentTB)",
+  "shortH": "{0} h",
+  "shortM": "{0} min"
 }

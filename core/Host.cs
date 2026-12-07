@@ -39,7 +39,7 @@ namespace SwarlexBattery
         public void Start()
         {
             tray = new TrayIcons();
-            tray.Click += b => { if (b == MouseButtons.Right) flyout.ToggleMenu(); else flyout.TogglePanel(); };
+            tray.Click += (b, id) => { if (b == MouseButtons.Right) flyout.ToggleMenu(); else flyout.TogglePanel(id); };
             flyout = new Flyout(this);
             // placeholder until the first poll
             tray.Sync(new List<TraySpec> { new TraySpec { Id = "all", Icon = "E83F", State = "off", Dim = true, Tooltip = Strings.T("title") } });
@@ -201,12 +201,20 @@ namespace SwarlexBattery
             try { Config.SetPath(path, value); } catch (Exception e) { Log.Write("save " + path + ": " + e.Message); }
         }
 
+        // Preferences > Icon colour: automatic -> white -> black
+        public void NextIconColor()
+        {
+            var c = Config.Str("iconColor", "auto");
+            Save("iconColor", c == "auto" ? "white" : c == "white" ? "black" : "auto");
+            if (Current != null) tray.Sync(Current.Icons);
+        }
+
         // a switch in Preferences; the panel and the tray follow at once
         public void Toggle(string path, bool def)
         {
             Save(path, !Config.Bool(path, def));
             if (path == "plugins.gadgets.bluetooth") reader.RefreshSlow();
-            if ((path == "iconPercent" || path == "monochrome" || path == "chargeAnimation") && Current != null) tray.Sync(Current.Icons);
+            if ((path == "iconPercent" || path == "monochrome" || path == "chargeAnimation" || path == "thinRing") && Current != null) tray.Sync(Current.Icons);
             // new icons: Explorer registers them a few seconds after they appear, so they are pinned again for a while
             if (path == "plugins.gadgets.combine") { promoteCount = 0; promoteAt = DateTime.Now.AddSeconds(2); }
             if (path == "alwaysShowInTray") try { TrayIcons.SetPromoted(Config.Bool(path, true)); } catch (Exception e) { Log.Write("promote: " + e.Message); }

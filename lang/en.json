@@ -139,5 +139,14 @@
   "histAhead7d": "+42 h",
   "fullInM": "full in about {0} min",
   "fullInH": "full in about {0} h",
-  "almostFull": "almost full"
+  "almostFull": "almost full",
+  "thinRing": "Thin ring",
+  "thinRingNote": "a finer ring around the icon",
+  "iconColorOpt": "Icon colour: {0}",
+  "iconWhite": "White",
+  "iconBlack": "Black",
+  "iconColorAutoSub": "follows the taskbar's light or dark colour",
+  "iconColorFixedSub": "for a see-through taskbar (TranslucentTB)",
+  "shortH": "{0} h",
+  "shortM": "{0} min"
 }
