@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="245" viewBox="0 0 760 245">
+<defs>
+ <clipPath id="c"><rect x="1" y="1" width="758" height="243" rx="16"/></clipPath>
+ <filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="38"/></filter>
+</defs>
+<g clip-path="url(#c)">
+ <rect width="760" height="245" fill="#d4dcd8"/>
+ <g filter="url(#b)"><ellipse cx="150" cy="40" rx="260" ry="120" fill="#c9d8cf"/><ellipse cx="620" cy="70" rx="240" ry="110" fill="#e2dad5"/></g>
+ <rect y="155" width="760" height="90" fill="#eeeeee" fill-opacity="0.96"/>
+ <rect y="155" width="760" height="1" fill="rgba(0,0,0,0.08)"/>
+ <rect x="418" y="173" width="54" height="54" rx="6" fill="rgba(0,0,0,0.06)" stroke="rgba(0,0,0,0.05)"/>
+ <path d="M258 204l7-7 7 7" fill="none" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="325" cy="200" r="11.5" fill="none" stroke="rgba(0,0,0,0.20)" stroke-width="2.2"/><circle cx="325" cy="200" r="11.5" fill="none" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="72.18 72.26" transform="rotate(-90 325 200)"/><g transform="translate(313 188)" fill="none" stroke="#1b1b1b" color="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="4" width="9" height="16" rx="4.5"/><path d="M12 7.5v3"/></g>
+ <circle cx="385" cy="200" r="11.5" fill="none" stroke="rgba(0,0,0,0.20)" stroke-width="2.2"/><circle cx="385" cy="200" r="11.5" fill="none" stroke="#1e9646" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="46.97 72.26" transform="rotate(-90 385 200)"/><g transform="translate(373 188)" fill="none" stroke="#1e9646" color="#1e9646" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5 8.5 12.5h3.5l-1 6 4.5-7h-3.5z" fill="currentColor" stroke="none"/></g>
+ <circle cx="445" cy="200" r="11.5" fill="none" stroke="rgba(0,0,0,0.20)" stroke-width="2.2"/><circle cx="445" cy="200" r="11.5" fill="none" stroke="#c77700" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="27.46 72.26" transform="rotate(-90 445 200)"/><g transform="translate(433 188)" fill="none" stroke="#1b1b1b" color="#c77700" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 15v-2.5a6.5 6.5 0 0 1 13 0V15"/><rect x="4.5" y="13.5" width="3.5" height="5" rx="1.2"/><rect x="16" y="13.5" width="3.5" height="5" rx="1.2"/></g>
+ <circle cx="505" cy="200" r="11.5" fill="none" stroke="rgba(0,0,0,0.20)" stroke-width="2.2"/><circle cx="505" cy="200" r="11.5" fill="none" stroke="#c42b1c" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="8.67 72.26" transform="rotate(-90 505 200)"/><g transform="translate(493 188)" fill="none" stroke="#1b1b1b" color="#c42b1c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8.5h7a3.8 3.8 0 0 1 3.7 4.6l-.6 2.8a2 2 0 0 1-3.5.9L13.8 15h-3.6l-1.3 1.8a2 2 0 0 1-3.5-.9l-.6-2.8a3.8 3.8 0 0 1 3.7-4.6z"/><path d="M9.2 11v2.4M8 12.2h2.4M15 11.6h.01M16.4 13h.01"/></g>
+ <g transform="translate(556 188)" fill="none" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 9.5a13.5 13.5 0 0 1 19 0M6 13a8.5 8.5 0 0 1 12 0M9.4 16.4a3.6 3.6 0 0 1 5.2 0"/><circle cx="12" cy="19.6" r="0.9" fill="#1b1b1b" stroke="none"/></g>
+ <g transform="translate(606 188)" fill="none" stroke="#1b1b1b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></g>
+ <text x="712" y="196" font-family="Segoe UI Variable Text, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" fill="#1b1b1b">15:20</text>
+ <text x="712" y="220" font-family="Segoe UI Variable Text, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" text-anchor="end" fill="#1b1b1b">07.12.2026</text>
+ <g transform="translate(722 188)" fill="none" stroke="#1b1b1b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g>
+ <rect x="327" y="75" width="236" height="52" rx="7" fill="#f9f9f9" stroke="rgba(0,0,0,0.10)"/>
+ <text x="445" y="108" font-family="Segoe UI Variable Text, Segoe UI, Helvetica, Arial, sans-serif" font-size="19" text-anchor="middle" fill="#1b1b1b">Headset: 38% (5.5 h)</text>
+</g>
+<rect x="1" y="1" width="758" height="243" rx="16" fill="none" stroke="rgba(0,0,0,0.12)"/>
+</svg>
