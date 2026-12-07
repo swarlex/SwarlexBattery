@@ -14,15 +14,11 @@ A ring for your mouse, headset, keyboard and controller, read straight from the 
 <a href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/download-light.svg"><img src="docs/readme/download-dark.svg" height="48" alt="Download SwarlexBattery-Setup.exe"></picture></a>&ensp;<a href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery.exe"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/portable-light.svg"><img src="docs/readme/portable-dark.svg" height="48" alt="Download the portable SwarlexBattery.exe"></picture></a><br>
 <sub>Windows 10 / 11 · installs per user, no administrator rights · updates itself</sub>
 
-<a href="https://github.com/swarlex/SwarlexBattery/releases/latest"><img src="https://img.shields.io/badge/download-latest%20release-3fd16a?style=flat-square" alt="Latest release"></a>
+<a href="https://github.com/swarlex/SwarlexBattery/releases/latest"><img src="https://img.shields.io/badge/release-latest-3fd16a?style=flat-square" alt="Latest release"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
 <a href="https://swarlex.github.io/SwarlexBattery/"><img src="https://img.shields.io/badge/website-14%20languages-3fd16a?style=flat-square" alt="Website"></a>
 
 </div>
-
-<p align="center">
-  <img src="docs/readme/tray-real.png" width="540" alt="A screenshot of the tray icon on Windows 11: the left half of the ring is the headset, the right half the mouse; its tooltip shows both levels and the time left">
-</p>
 
 <p align="center">
   <a href="#install">Install</a> · <a href="#supported-devices">Supported devices</a> ·
