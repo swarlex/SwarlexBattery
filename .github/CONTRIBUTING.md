@@ -14,9 +14,7 @@ Before you start, look at the [open issues](../../issues): someone may already b
 2. **Close the maker's software** (Synapse, G HUB, iCUE, the web driver and similar). It can hold the
    receiver and stop other programs from reading it.
 3. **Wake the device**: move the mouse, press a key, turn the headset on.
-4. Right-click the tray icon and select **Diagnostics…**.
-
-   <img src="../docs/images/menu-preferences-dark.png" alt="The right-click menu (Diagnostics... is in it) with Preferences beside it" width="480">
+4. Right-click the tray icon and select **Diagnostics…** (also in Settings > Advanced).
 
 5. The report opens in Notepad. It is `diagnostics-<date>.txt` in `%TEMP%\SwarlexBattery` and starts like this:
 
