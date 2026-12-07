@@ -2,7 +2,7 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
-## Unreleased
+## 2.0.17
 ### Added
 - The other mice on Darmoshark's 8K receiver on their cable too: **Darmoshark M3 8K, M3 Small, N3 PRO, N7** and
   **MotoSpeed X5** (0BDA:FFD5 / FFEF / FFF0 / FFDA / FFD9), with the M3 V2's protocol. Over the receiver they were
