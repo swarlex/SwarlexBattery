@@ -15,7 +15,7 @@ A ring for your mouse, headset, keyboard and controller, read straight from the 
 <sub>Windows 10 / 11 · installs per user, no administrator rights · updates itself</sub>
 
 <a href="https://github.com/swarlex/SwarlexBattery/releases/latest"><img src="https://img.shields.io/github/v/release/swarlex/SwarlexBattery?style=flat-square&label=release&color=3fd16a&cacheSeconds=300" alt="Latest release"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/swarlex/SwarlexBattery?style=flat-square" alt="License: GPL-3.0"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0"></a>
 <a href="https://swarlex.github.io/SwarlexBattery/"><img src="https://img.shields.io/badge/website-14%20languages-3fd16a?style=flat-square" alt="Website"></a>
 
 </div>
@@ -95,7 +95,7 @@ and keeps your settings; uninstall from **Settings > Apps**.
 - **Portable:** `SwarlexBattery.exe` from the release runs without installing; enable *Start with
   Windows* in Settings. Put an empty `portable.txt` next to it and the settings, log and battery history
   are kept in a `data` folder beside the exe instead of `%APPDATA%` (e.g. on a USB stick).
-- **Silent install:** `SwarlexBattery-Setup.exe /silent [/dir:<folder>] [/noautostart] [/lang:en|tr|de|es|it]`
+- **Silent install:** `SwarlexBattery-Setup.exe /silent [/dir:<folder>] [/noautostart] [/lang:<code>]` (`en`, `tr`, `de`, `es`, `it`, `fr`, `pt`, `pl`, `ru`, `uk`, `ja`, `kk`, `zh`, `zh-TW`)
 - **Silent uninstall:** `"%LOCALAPPDATA%\Programs\SwarlexBattery\Uninstall.exe" /uninstall /silent`
 </details>
 
@@ -144,17 +144,18 @@ published protocols. **Not working for you?** Right-click the tray icon > *Diagn
 <details>
 <summary>Settings</summary>
 
-Right-click > *Preferences* has the poll interval and the low battery level (- / +), *Estimated time left*,
-*Quiet while gaming*, *Sound with low battery alerts*, *Notify when charged*, *Remind at 80 %*, *Windows Bluetooth devices*, *Keep the icon next to the
-clock*, *Separate icon per device*, *Percentage in the icon*, *Coloured icon*, the charging and opening animations,
-the theme, the status file, *Start with Windows* and the update settings; *Language* is in the menu. Right-click a device
-in the panel to rename it, choose its icon, give it its own low battery level or hide it; hidden devices come
-back from the menu's *Hidden
-devices*. All of it is kept in `%APPDATA%\SwarlexBattery\config.json`, which also takes:
+Right-click > *Settings* (or double-click the tray icon) has every setting on six pages: **General** (language, theme,
+*Start with Windows*, the poll interval, updates), **Devices** (a device's name, pictogram, visibility and own low battery
+level), **Tray icons** (*Separate icon per device*, *Percentage in the icon*, *Coloured icon*, *Thin ring*, *Icon colour*,
+the charging animation, *Keep the icon next to the clock*), **Notifications** (the low battery level, *Quiet while gaming*,
+*Sound with low battery alerts*, *Notify when charged*, *Remind at 80 %*), **Advanced** (*Windows Bluetooth devices*,
+*Estimated time left*, the status file, the opening animation, *Diagnostics*) and **About**. A device can also be renamed,
+given another icon or a low battery level, or hidden by right-clicking it in the panel; hidden devices come back from the
+menu's *Hidden devices* or from Settings. All of it is kept in `%APPDATA%\SwarlexBattery\config.json`, which also takes:
 
 | Setting | Effect |
 |---|---|
-| `"language": "auto"` / `"en"` / `"tr"` / `"de"` / `"es"` / `"it"` | interface language |
+| `"language": "auto"` / `"en"` / `"tr"` / `"de"` / ... / `"zh-TW"` | interface language (the 14 codes of the setup's `/lang:`) |
 | `"theme": { "mode": "dark" }` | always dark (`"light"`: always light; `"auto"`: like the taskbar) |
 | `"plugins": { "gadgets": { "combine": false } }` | one tray icon per device |
 | `"plugins": { "gadgets": { "lowThreshold": 20 } }` | low battery notification threshold (%) |
@@ -190,10 +191,10 @@ Maintainers release with `.\tools\release.ps1 -Notes "..."` (GitHub CLI).
 
 ## Code signing policy
 
-Release files are built from this repository by GitHub Actions ([build workflow](.github/workflows/build.yml)),
-so every binary can be traced back to its source. The SignPath Foundation, which signs open-source projects for free, asks for
-a wider following than this young project has yet; until then releases are not signed, and the SHA-256 next to
-each file shows it is the one GitHub Actions built.
+Release files are built from this repository's tagged source with `build.ps1`, the same script the
+[build workflow](.github/workflows/build.yml) runs on every change, so every binary can be traced back to its source.
+The SignPath Foundation, which signs open-source projects for free, asks for a wider following than this young project
+has yet; until then releases are not signed. Each release lists the SHA-256 of its files and links their VirusTotal scans.
 
 | Role | Who |
 |---|---|

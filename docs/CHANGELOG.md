@@ -6,8 +6,8 @@ All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBat
 ### Added
 - The tray icon's tooltip shows the estimated time left too ("Mouse: 72% (6 h)"), with *Estimated time left* on;
   in the shared icon only while every device still fits in it.
-- **Thin ring** (Preferences): a finer ring around the icon.
-- **Icon colour** (Preferences): automatic, or always white or black, for a see-through taskbar (TranslucentTB).
+- **Thin ring** (Settings > Tray icons): a finer ring around the icon.
+- **Icon colour** (Settings > Tray icons): automatic, or always white or black, for a see-through taskbar (TranslucentTB).
 - With *Separate icon per device*, a click on a device's icon opens the panel with that device's history.
 - **Settings window** (right-click > *Settings*, or double-click a tray icon) in place of the Preferences list and the
   Language menu: pages for General, Devices, Tray icons, Notifications, Advanced and About, each setting on its own card
