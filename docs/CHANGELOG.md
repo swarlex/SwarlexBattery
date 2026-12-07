@@ -2,7 +2,7 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
-## Unreleased
+## 2.0.18
 ### Added
 - The tray icon's tooltip shows the estimated time left too ("Mouse: 72% (6 h)"), with *Estimated time left* on;
   in the shared icon only while every device still fits in it.
