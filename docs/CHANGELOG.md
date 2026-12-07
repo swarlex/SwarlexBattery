@@ -2,6 +2,14 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
+## Unreleased
+### Added
+- The tray icon's tooltip shows the estimated time left too ("Mouse: 72% (6 h)"), with *Estimated time left* on;
+  in the shared icon only while every device still fits in it.
+- **Thin ring** (Preferences): a finer ring around the icon.
+- **Icon colour** (Preferences): automatic, or always white or black, for a see-through taskbar (TranslucentTB).
+- With *Separate icon per device*, a click on a device's icon opens the panel with that device's history.
+
 ## 2.0.17
 ### Added
 - The other mice on Darmoshark's 8K receiver on their cable too: **Darmoshark M3 8K, M3 Small, N3 PRO, N7** and

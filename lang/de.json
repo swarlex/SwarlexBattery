@@ -139,5 +139,14 @@
   "histAhead7d": "+42 Std.",
   "fullInM": "voll in etwa {0} Min.",
   "fullInH": "voll in etwa {0} Std.",
-  "almostFull": "fast voll"
+  "almostFull": "fast voll",
+  "thinRing": "Dünner Ring",
+  "thinRingNote": "ein feinerer Ring um das Symbol",
+  "iconColorOpt": "Symbolfarbe: {0}",
+  "iconWhite": "Weiß",
+  "iconBlack": "Schwarz",
+  "iconColorAutoSub": "folgt der hellen oder dunklen Taskleiste",
+  "iconColorFixedSub": "für eine durchsichtige Taskleiste (TranslucentTB)",
+  "shortH": "{0} Std.",
+  "shortM": "{0} Min."
 }

@@ -32,15 +32,18 @@ namespace SwarlexBattery
             catch { return false; }
         }
 
+        // "Icon colour" (Preferences): follows the taskbar, or always white / black for a see-through taskbar (TranslucentTB)
+        static bool Black { get { var c = Config.Str("iconColor", "auto"); return c == "black" || (c != "white" && LightTaskbar); } }
+
         static Color ColorFor(string state, bool charging)
         {
-            var plain = LightTaskbar ? Color.FromArgb(28, 28, 28) : Color.FromArgb(255, 255, 255);
+            var plain = Black ? Color.FromArgb(28, 28, 28) : Color.FromArgb(255, 255, 255);
             if (Config.Bool("monochrome", true)) return plain;
             if (charging) return Color.FromArgb(63, 209, 106);
             if (state == "warn") return Color.FromArgb(245, 165, 36);
             if (state == "error") return Color.FromArgb(240, 74, 74);
-            if (state == "ok") return LightTaskbar ? Color.FromArgb(30, 150, 70) : Color.FromArgb(63, 209, 106);   // "Coloured icon": green while the level is fine
-            return LightTaskbar ? Color.FromArgb(28, 28, 28) : Color.FromArgb(245, 245, 245);
+            if (state == "ok") return Black ? Color.FromArgb(30, 150, 70) : Color.FromArgb(63, 209, 106);   // "Coloured icon": green while the level is fine
+            return Black ? Color.FromArgb(28, 28, 28) : Color.FromArgb(245, 245, 245);
         }
 
         public static Icon Get(TraySpec spec)
@@ -49,7 +52,7 @@ namespace SwarlexBattery
             bool hasRing = rings.Length > 0;
             var inv = CultureInfo.InvariantCulture;
             bool number = hasRing && !spec.Charging && spec.Percent >= 0 && Config.Bool("iconPercent", false);
-            string key = Size + "|" + Config.Bool("monochrome", true) + "|" + spec.Icon + "|" + string.Join(";", rings.Select(r => r.ToString("0.00", inv))) + "|" + spec.State + "|" + spec.Charging + "|" + spec.Dim + "|" + LightTaskbar + "|" + (number ? spec.Percent : -1);
+            string key = Size + "|" + Config.Bool("monochrome", true) + "|" + spec.Icon + "|" + string.Join(";", rings.Select(r => r.ToString("0.00", inv))) + "|" + spec.State + "|" + spec.Charging + "|" + spec.Dim + "|" + Black + "|" + Config.Bool("thinRing", false) + "|" + (number ? spec.Percent : -1);
             Icon cached; if (Cache.TryGetValue(key, out cached)) return cached;
 
             // drawn 4x larger, then scaled down: smooth ring and a glyph that is bold enough at 16-24 px
@@ -65,7 +68,7 @@ namespace SwarlexBattery
                     float gs;
                     if (hasRing)
                     {
-                        float w = B * 0.13f, pad = w / 2 + k * 0.4f;
+                        float w = B * (Config.Bool("thinRing", false) ? 0.08f : 0.13f), pad = w / 2 + k * 0.4f;
                         var rect = new RectangleF(pad, pad, B - 2 * pad, B - 2 * pad);
                         using (var track = new Pen(Color.FromArgb(77, baseColor), w))
                         using (var pen = new Pen(main, w))
@@ -325,7 +328,7 @@ namespace SwarlexBattery
     {
         readonly Dictionary<string, NotifyIcon> icons = new Dictionary<string, NotifyIcon>();
         readonly Dictionary<string, TraySpec> specs = new Dictionary<string, TraySpec>();
-        public event Action<MouseButtons> Click;
+        public event Action<MouseButtons, string> Click;   // the button, and the id of the icon (a device's, or "all")
 
         // Icons that are no longer needed are hidden and kept, and a new one takes a kept one first: Windows knows an
         // icon by its number, and a new number is a new icon it parks behind the ^ arrow (switching "Separate icon
@@ -346,7 +349,8 @@ namespace SwarlexBattery
                     else
                     {
                         ni = new NotifyIcon();
-                        ni.MouseClick += (s, e) => { try { if (Click != null) Click(e.Button); } catch (Exception ex) { Log.Write("click: " + ex); } };
+                        // the id is looked up at the click: a kept icon can come back for another device
+                        ni.MouseClick += (s, e) => { try { if (Click != null) Click(e.Button, icons.Where(kv => kv.Value == s).Select(kv => kv.Key).FirstOrDefault()); } catch (Exception ex) { Log.Write("click: " + ex); } };
                     }
                     icons[sp.Id] = ni;
                 }

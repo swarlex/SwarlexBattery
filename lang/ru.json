@@ -139,5 +139,14 @@
   "histAhead7d": "+42 ч",
   "fullInM": "зарядится примерно через {0} мин",
   "fullInH": "зарядится примерно через {0} ч",
-  "almostFull": "почти заряжено"
+  "almostFull": "почти заряжено",
+  "thinRing": "Тонкое кольцо",
+  "thinRingNote": "более тонкое кольцо вокруг значка",
+  "iconColorOpt": "Цвет значка: {0}",
+  "iconWhite": "Белый",
+  "iconBlack": "Чёрный",
+  "iconColorAutoSub": "как светлая или тёмная панель задач",
+  "iconColorFixedSub": "для прозрачной панели задач (TranslucentTB)",
+  "shortH": "{0} ч",
+  "shortM": "{0} мин"
 }

@@ -139,5 +139,14 @@
   "histAhead7d": "+42 h",
   "fullInM": "pleine dans environ {0} min",
   "fullInH": "pleine dans environ {0} h",
-  "almostFull": "presque pleine"
+  "almostFull": "presque pleine",
+  "thinRing": "Anneau fin",
+  "thinRingNote": "un anneau plus fin autour de l'icône",
+  "iconColorOpt": "Couleur de l'icône : {0}",
+  "iconWhite": "Blanc",
+  "iconBlack": "Noir",
+  "iconColorAutoSub": "suit la couleur claire ou sombre de la barre des tâches",
+  "iconColorFixedSub": "pour une barre des tâches transparente (TranslucentTB)",
+  "shortH": "{0} h",
+  "shortM": "{0} min"
 }

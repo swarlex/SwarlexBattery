@@ -139,5 +139,14 @@
   "histAhead7d": "+42 h",
   "fullInM": "cheia em cerca de {0} min",
   "fullInH": "cheia em cerca de {0} h",
-  "almostFull": "quase cheia"
+  "almostFull": "quase cheia",
+  "thinRing": "Anel fino",
+  "thinRingNote": "um anel mais fino em volta do ícone",
+  "iconColorOpt": "Cor do ícone: {0}",
+  "iconWhite": "Branco",
+  "iconBlack": "Preto",
+  "iconColorAutoSub": "segue a cor clara ou escura da barra de tarefas",
+  "iconColorFixedSub": "para uma barra de tarefas transparente (TranslucentTB)",
+  "shortH": "{0} h",
+  "shortM": "{0} min"
 }

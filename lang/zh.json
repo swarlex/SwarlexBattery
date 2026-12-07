@@ -139,5 +139,14 @@
   "histAhead7d": "+42 小时",
   "fullInM": "约 {0} 分钟后充满",
   "fullInH": "约 {0} 小时后充满",
-  "almostFull": "快充满了"
+  "almostFull": "快充满了",
+  "thinRing": "细圆环",
+  "thinRingNote": "图标周围的圆环更细",
+  "iconColorOpt": "图标颜色：{0}",
+  "iconWhite": "白色",
+  "iconBlack": "黑色",
+  "iconColorAutoSub": "跟随任务栏的浅色或深色",
+  "iconColorFixedSub": "适用于透明任务栏 (TranslucentTB)",
+  "shortH": "{0} 小时",
+  "shortM": "{0} 分钟"
 }

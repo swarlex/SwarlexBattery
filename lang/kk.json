@@ -139,5 +139,14 @@
   "histAhead7d": "+42 сағ",
   "fullInM": "шамамен {0} минутта толады",
   "fullInH": "шамамен {0} сағатта толады",
-  "almostFull": "толуға жақын"
+  "almostFull": "толуға жақын",
+  "thinRing": "Жіңішке сақина",
+  "thinRingNote": "белгіше айналасындағы сақина жіңішкерек",
+  "iconColorOpt": "Белгіше түсі: {0}",
+  "iconWhite": "Ақ",
+  "iconBlack": "Қара",
+  "iconColorAutoSub": "тапсырмалар тақтасының ашық не қараңғы түсіне сай",
+  "iconColorFixedSub": "мөлдір тапсырмалар тақтасы үшін (TranslucentTB)",
+  "shortH": "{0} сағ",
+  "shortM": "{0} мин"
 }
