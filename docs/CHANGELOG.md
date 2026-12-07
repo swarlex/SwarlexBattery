@@ -9,6 +9,10 @@ All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBat
 - **Thin ring** (Preferences): a finer ring around the icon.
 - **Icon colour** (Preferences): automatic, or always white or black, for a see-through taskbar (TranslucentTB).
 - With *Separate icon per device*, a click on a device's icon opens the panel with that device's history.
+- **Settings window** (right-click > *Settings*, or double-click a tray icon) in place of the Preferences list and the
+  Language menu: pages for General, Devices, Tray icons, Notifications, Advanced and About, each setting on its own card
+  and applied at once. On *Devices*, pick a device to rename it, hide or show it, choose its pictogram or set its own
+  low battery level; a double click on a device's own icon opens it there.
 
 ## 2.0.17
 ### Added

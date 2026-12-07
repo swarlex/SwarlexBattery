@@ -329,6 +329,15 @@ namespace SwarlexBattery
         readonly Dictionary<string, NotifyIcon> icons = new Dictionary<string, NotifyIcon>();
         readonly Dictionary<string, TraySpec> specs = new Dictionary<string, TraySpec>();
         public event Action<MouseButtons, string> Click;   // the button, and the id of the icon (a device's, or "all")
+        public event Action<string> DoubleClick;           // a left double click, with the icon's id
+        int lastClickAt; string lastClickId;   // when the last left click was made (GetMessageTime), and on which icon
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetMessageTime();
+
+        void Double(string id)
+        {
+            lastClickId = null;
+            try { if (DoubleClick != null) DoubleClick(id); } catch (Exception ex) { Log.Write("double click: " + ex); }
+        }
 
         // Icons that are no longer needed are hidden and kept, and a new one takes a kept one first: Windows knows an
         // icon by its number, and a new number is a new icon it parks behind the ^ arrow (switching "Separate icon
@@ -350,7 +359,17 @@ namespace SwarlexBattery
                     {
                         ni = new NotifyIcon();
                         // the id is looked up at the click: a kept icon can come back for another device
-                        ni.MouseClick += (s, e) => { try { if (Click != null) Click(e.Button, icons.Where(kv => kv.Value == s).Select(kv => kv.Key).FirstOrDefault()); } catch (Exception ex) { Log.Write("click: " + ex); } };
+                        ni.MouseDoubleClick += (s, e) => { if (e.Button == MouseButtons.Left) Double(icons.Where(kv => kv.Value == s).Select(kv => kv.Key).FirstOrDefault()); };
+                        ni.MouseClick += (s, e) =>
+                        {
+                            var id = icons.Where(kv => kv.Value == s).Select(kv => kv.Key).FirstOrDefault();
+                            // the first double click after the start can reach us as two clicks (the panel's first
+                            // drawing holds the messages back): a second left click that soon counts as one. The time is
+                            // when the click was made, not when it is handled, which the drawing would push back.
+                            int at = GetMessageTime();
+                            if (e.Button == MouseButtons.Left && id != null && id == lastClickId && unchecked(at - lastClickAt) <= SystemInformation.DoubleClickTime) { Double(id); return; }
+                            lastClickId = e.Button == MouseButtons.Left ? id : null; lastClickAt = at;
+                            try { if (Click != null) Click(e.Button, id); } catch (Exception ex) { Log.Write("click: " + ex); } };
                     }
                     icons[sp.Id] = ni;
                 }

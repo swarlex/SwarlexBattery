@@ -32,7 +32,7 @@ namespace SwarlexBattery
         Style rowStyle, rowStyleMarked;
         bool? light;                              // the theme the brushes were made for
 
-        // Preferences: a second window beside the menu that a click does not activate, so the menu stays open
+        // a device's options: a second window beside the panel that a click does not activate, so the panel stays open
         Window side; IntPtr sideHwnd; ScrollViewer sideScroll; bool sideOpen;
         bool hiddenOpen;                          // the menu's list of hidden devices is expanded
         string renaming;                          // the panel: the device whose name is being edited
@@ -99,7 +99,7 @@ namespace SwarlexBattery
             side = new Window {
                 WindowStyle = WindowStyle.None, AllowsTransparency = false, ShowActivated = false,
                 ShowInTaskbar = false, Topmost = true, ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height,
-                Width = 330, FontFamily = win.FontFamily, Title = "SwarlexBattery" };
+                Width = 270, FontFamily = win.FontFamily, Title = "SwarlexBattery" };
             sideScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = Config.Num("panel.maxHeight", 620), Focusable = false, FocusVisualStyle = null };
             side.Content = new Border { Padding = new Thickness(8), Child = sideScroll, Focusable = false };
             side.SourceInitialized += (s, e) => { sideHwnd = new WindowInteropHelper(side).Handle; Win.ToolWindow(sideHwnd); Win.FlyoutFrame(sideHwnd, light != true); };
@@ -121,7 +121,7 @@ namespace SwarlexBattery
             win.Content = new Border { Padding = new Thickness(14), Child = scroll, Focusable = false, FocusVisualStyle = null };
             win.FocusVisualStyle = null;
             win.SourceInitialized += (s, e) => { hwnd = new WindowInteropHelper(win).Handle; Win.FlyoutFrame(hwnd, light != true); };
-            // closes when another window takes the focus - not when it goes to the Preferences window beside it:
+            // closes when another window takes the focus - not when it goes to the device's options beside it:
             // checked once the activation has settled
             win.Deactivated += (s, e) => CloseUnlessFocused();
             win.KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
@@ -169,8 +169,7 @@ namespace SwarlexBattery
             }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
-        // the window beside the menu shows Preferences ("prefs") or the languages ("lang"); the same row closes it.
-        // Beside the panel it shows a device's options ("actions", a right click on the device), and from there its
+        // The window beside the panel shows a device's options ("actions", a right click on the device), and from there its
         // icon ("icon") or low battery level ("low"), level with the device's row.
         string sideKind;
         int sideTop = int.MinValue;               // the device row's top on the screen (pixels) the options line up with
@@ -190,14 +189,13 @@ namespace SwarlexBattery
 
         void ToggleSide(string kind, PanelItem item = null)
         {
-            if (sideOpen && sideKind == kind && (item == null || (sideItem != null && sideItem.Id == item.Id))) { CloseSide(); Refresh(); return; }
-            // another kind (e.g. Language while Preferences are open): hidden first and opened again, so the window
+            if (sideOpen && sideKind == kind && sideItem != null && sideItem.Id == item.Id) { CloseSide(); Refresh(); return; }
+            // another device's options: hidden first and opened again, so the window
             // never shows the old size in the new place for a moment
             if (sideOpen) side.Hide();
             bool was = false;
             sideOpen = true; sideKind = kind; sideItem = item; sideRow = null;   // another device's row until the panel redraws
-            if (item == null) sideTop = int.MinValue;
-            side.Width = kind == "prefs" ? 330 : item != null ? 270 : 230;
+            side.Width = 270;
             // as tall as the screen allows: a scroll bar only when even that is too short
             var scr = Forms.Screen.FromPoint(anchor);
             var area = Win.AreaOutsideTaskbar(scr.Bounds, scr.WorkingArea);
@@ -216,11 +214,9 @@ namespace SwarlexBattery
         {
             switch (sideKind)
             {
-                case "lang": return BuildLanguages();
-                case "actions": return BuildActions(sideItem);
                 case "icon": return BuildIconPicker(sideItem);
                 case "low": return BuildLowPicker(sideItem);
-                default: return BuildPrefs();
+                default: return BuildActions(sideItem);
             }
         }
 
@@ -256,38 +252,6 @@ namespace SwarlexBattery
                 root.Children.Add(MenuRow(null, Strings.T("percent", pct), () => { LeaveSide(); host.SetDeviceLow(it.Id, pct); }, own == pct.ToString(), null, false, null, true));
             }
             return root;
-        }
-
-        // each language in its own language; picking one closes the menu (every text changes)
-        StackPanel BuildLanguages()
-        {
-            var root = new StackPanel();
-            foreach (var l in Strings.Languages)
-            {
-                var code = l[0];
-                root.Children.Add(MenuRow(null, l[1], () => { Close(); host.SetLanguage(code); }, Strings.Lang == code));
-            }
-            return root;
-        }
-
-        // A theme picked in Preferences: the open windows' background turns into the new colour and their content
-        // fades in, instead of everything flipping from black to white at once
-        void ThemeChange(string mode)
-        {
-            var old = win.Background as SolidColorBrush;
-            var from = old != null ? old.Color : Colors.Black;
-            host.SetTheme(mode); ApplyTheme(); Refresh();
-            if (!Config.Bool("openAnimation", true)) return;
-            var dur = TimeSpan.FromMilliseconds(280);
-            foreach (var w in new[] { win, side })
-            {
-                var target = w.Background as SolidColorBrush;
-                if (!w.IsVisible || target == null || target.Color == from) continue;
-                var b = new SolidColorBrush(from); w.Background = b;
-                b.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(from, target.Color, dur) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut } });
-                var el = w.Content as UIElement;
-                if (el != null) el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.15, 1, dur));
-            }
         }
 
         // Something a click opened inside the panel or the menu (the history, a device's options, the hidden devices)
@@ -480,7 +444,7 @@ namespace SwarlexBattery
             panelFrom = device;
             if (own) { graphFor = device; graphHover = 0; }
             ApplyTheme();
-            CloseSide();   // Preferences belong to the menu
+            CloseSide();
             renaming = null;
             RenderPanel();
             Show(Config.Num("panel.width", 320));
@@ -613,7 +577,7 @@ namespace SwarlexBattery
         }
         Brush StateBrush(string s) { return s == "warn" ? warn : s == "error" ? error : s == "off" ? muted : s == "ok" ? ok : fg; }
 
-        static string KindLabel(string kind)
+        internal static string KindLabel(string kind)   // also the Settings window's pictogram names
         {
             switch (kind)
             {
@@ -951,7 +915,7 @@ namespace SwarlexBattery
 
         // The icon column (26 px) is there when the row has an icon, or "indent" keeps it empty: rows without icons line
         // up with the ones that have one (the icon picker) or sit inside the row above (hidden devices). Lists with no
-        // icons at all (Preferences, the languages) start at the edge, level with the counters.
+        // icons at all start at the edge.
         Border MenuRow(string icon, string text, Action action, bool check = false, string sub = null, bool marked = false, string tail = null, bool indent = false)
         {
             var b = new Border { Padding = new Thickness(10, 7, 10, 7), CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand,
@@ -984,9 +948,8 @@ namespace SwarlexBattery
                                           () => { Close(); host.InstallUpdate(); }, false, null, true));
             root.Children.Add(MenuRow("E72C", Strings.T("refresh"), () => { Close(); host.PollSoon(); }));
             root.Children.Add(Separator());
-            // Preferences open in their own window beside the menu
-            root.Children.Add(MenuRow("E774", Strings.T("language"), () => ToggleSide("lang"), false, null, sideOpen && sideKind == "lang", "E76C"));
-            root.Children.Add(MenuRow("E713", Strings.T("prefs"), () => ToggleSide("prefs"), false, null, sideOpen && sideKind == "prefs", "E76C"));
+            // the language and every preference are in the Settings window
+            root.Children.Add(MenuRow("E713", Strings.T("settingsMenu"), () => { Close(); host.OpenSettings(null, null); }));
             // devices hidden from the panel: shown again from here
             var hidden = Config.Map("plugins.gadgets.hidden");
             if (hidden.Count > 0)
@@ -1024,82 +987,6 @@ namespace SwarlexBattery
         }
 
         Border Separator() { return new Border { Height = 1, Background = track, Margin = new Thickness(4, 5, 4, 5) }; }
-
-        // a small - or + of a counter row
-        Border Step(string glyph, Action action)
-        {
-            var b = new Border { Padding = new Thickness(7, 3, 7, 3), CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand, Style = rowStyle, VerticalAlignment = VerticalAlignment.Center };
-            b.Child = Glyph(glyph, fg, 11);
-            b.MouseLeftButtonUp += (s, e) => { try { action(); } catch (Exception ex) { Log.Write("prefs: " + ex); } };
-            return b;
-        }
-
-        // A short note below each setting that needs one (the owner may not want them: false hides them all)
-        static readonly bool PrefNotes = true;
-        static string Note(string key) { return PrefNotes ? Strings.T(key) : null; }
-
-        // "label   -  value  +", with an optional note below the label
-        Grid Counter(string label, string value, Action minus, Action plus, string note = null)
-        {
-            var g = new Grid { Margin = new Thickness(10, 6, 4, 6) };   // level with the rows below: their text starts 10 px in
-            foreach (var w in new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, new GridLength(76), GridLength.Auto }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
-            UIElement l = Text(label, fg, 13);
-            if (!string.IsNullOrEmpty(note)) { var two = new StackPanel(); two.Children.Add(l); two.Children.Add(Text(note, muted, 11)); l = two; }
-            ((FrameworkElement)l).VerticalAlignment = VerticalAlignment.Center; g.Children.Add(l);
-            var m = Step("E738", minus); Grid.SetColumn(m, 1); g.Children.Add(m);
-            var v = Text(value, fg, 13); v.TextAlignment = TextAlignment.Center; v.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(v, 2); g.Children.Add(v);
-            var p = Step("E710", plus); Grid.SetColumn(p, 3); g.Children.Add(p);
-            return g;
-        }
-
-        static string IntervalText(int s) { return s < 60 ? Strings.T("seconds", s) : Strings.T("minutes", s / 60); }
-
-        // the Preferences window: every setting, each change at once (the window stays open)
-        StackPanel BuildPrefs()
-        {
-            var root = new StackPanel();
-            Action redo = () => Refresh();
-            root.Children.Add(Counter(Strings.T("interval"), IntervalText(BatteryReader.PollSeconds),
-                () => { host.Step("plugins.gadgets.interval", Host.Intervals, 30, -1); redo(); }, () => { host.Step("plugins.gadgets.interval", Host.Intervals, 30, 1); redo(); }, Note("intervalNote")));
-            root.Children.Add(Counter(Strings.T("lowAlert"), Strings.T("percent", (int)Config.Num("plugins.gadgets.lowThreshold", 15)),
-                () => { host.Step("plugins.gadgets.lowThreshold", Host.LowLevels, 15, -1); redo(); }, () => { host.Step("plugins.gadgets.lowThreshold", Host.LowLevels, 15, 1); redo(); }, Note("lowAlertNote")));
-            // a switch; "on" shows the check (inverted: the setting is the opposite of the text, e.g. monochrome)
-            Func<string, string, bool, string, bool, Border> toggle = (text, path, def, note, inverted) =>
-                MenuRow(null, text, () => { host.Toggle(path, def); redo(); }, Config.Bool(path, def) != inverted, Note(note));
-            root.Children.Add(toggle(Strings.T("timeLeftOpt"), "plugins.gadgets.timeLeft", true, "timeLeftNote", false));
-            root.Children.Add(toggle(Strings.T("quietGaming"), "quietWhileGaming", true, "quietGamingNote", false));
-            root.Children.Add(toggle(Strings.T("lowSound"), "lowSound", false, "lowSoundNote", false));
-            root.Children.Add(toggle(Strings.T("fullNotify"), "fullNotify", true, "fullNotifyNote", false));
-            root.Children.Add(toggle(Strings.T("limitNotify"), "limitNotify", false, "limitNotifyNote", false));
-            root.Children.Add(Separator());
-            root.Children.Add(toggle(Strings.T("bluetoothOpt"), "plugins.gadgets.bluetooth", true, "bluetoothNote", false));
-            root.Children.Add(toggle(Strings.T("pinIcon"), "alwaysShowInTray", true, "pinIconNote", false));
-            root.Children.Add(toggle(Strings.T("separateIcons"), "plugins.gadgets.combine", true, "separateIconsNote", true));
-            root.Children.Add(toggle(Strings.T("iconPercent"), "iconPercent", false, "iconPercentNote", false));
-            root.Children.Add(toggle(Strings.T("colorIcon"), "monochrome", true, "colorIconNote", true));
-            root.Children.Add(toggle(Strings.T("thinRing"), "thinRing", false, "thinRingNote", false));
-            var ic = Config.Str("iconColor", "auto");
-            root.Children.Add(MenuRow(null, Strings.T("iconColorOpt", Strings.T(ic == "white" ? "iconWhite" : ic == "black" ? "iconBlack" : "themeAuto")),
-                () => { host.NextIconColor(); redo(); }, false, Strings.T(ic == "white" || ic == "black" ? "iconColorFixedSub" : "iconColorAutoSub")));
-            root.Children.Add(toggle(Strings.T("chargeAnim"), "chargeAnimation", true, "chargeAnimNote", false));
-            root.Children.Add(toggle(Strings.T("openAnim"), "openAnimation", true, "openAnimNote", false));
-            // the theme: automatic -> light -> dark. Each has a note, so the row (and the window) keeps its height: a
-            // window that grows while it moves up shows bits of its old picture below for a moment, and from dark to
-            // automatic (dark too) no colour fade hides that
-            var mode = Config.Str("theme.mode", "auto").ToLowerInvariant();
-            string next = mode == "light" ? "dark" : mode == "dark" ? "auto" : "light";
-            root.Children.Add(MenuRow(null, Strings.T("themeOpt", Strings.T(mode == "light" ? "themeLight" : mode == "dark" ? "themeDark" : "themeAuto")),
-                () => ThemeChange(next), false, Strings.T(mode == "light" ? "themeLightSub" : mode == "dark" ? "themeDarkSub" : "themeAutoSub")));
-            root.Children.Add(Separator());
-            root.Children.Add(toggle(Strings.T("statusFileOpt"), "statusFile", false, "statusFileNote", false));
-            root.Children.Add(MenuRow(null, Strings.T("startWithWindows"), () => { host.ToggleAutostart(); redo(); }, host.Autostart));
-            if (Config.Str("update.repo", "") != "")
-            {
-                root.Children.Add(toggle(Strings.T("autoUpdate"), "update.check", true, "autoUpdateNote", false));
-                root.Children.Add(toggle(Strings.T("beta"), "update.beta", false, "betaNote", false));
-            }
-            return root;
-        }
 
         public void Dispose() { try { win.Close(); } catch { } }
     }

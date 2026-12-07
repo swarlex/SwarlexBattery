@@ -1,17 +1,30 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="SwarlexBattery: wireless mouse, keyboard and headset batteries in the Windows system tray">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/hero-light.svg">
+    <img src="docs/readme/hero-dark.svg" width="560" alt="SwarlexBattery: battery levels of wireless devices for Windows">
+  </picture>
 </p>
 
-<p align="center">
-  <a href="https://github.com/swarlex/SwarlexBattery/releases/latest"><img src="https://img.shields.io/github/v/release/swarlex/SwarlexBattery?style=flat-square&label=release&color=3fd16a&cacheSeconds=300" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square" alt="Windows 10 | 11">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/swarlex/SwarlexBattery?style=flat-square" alt="License: GPL-3.0"></a>
-</p>
+<div align="center">
+
+<h3>See your wireless devices' battery levels in the Windows tray.</h3>
+
+A ring for your mouse, headset, keyboard and controller, read straight from the device. No vendor software in the background.
+
+<a href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/download-light.svg"><img src="docs/readme/download-dark.svg" height="48" alt="Download SwarlexBattery-Setup.exe"></picture></a>&ensp;<a href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery.exe"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/portable-light.svg"><img src="docs/readme/portable-dark.svg" height="48" alt="Download the portable SwarlexBattery.exe"></picture></a><br>
+<sub>Windows 10 / 11 · installs per user, no administrator rights · updates itself</sub>
+
+<a href="https://github.com/swarlex/SwarlexBattery/releases/latest"><img src="https://img.shields.io/github/v/release/swarlex/SwarlexBattery?style=flat-square&label=release&color=3fd16a&cacheSeconds=300" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/swarlex/SwarlexBattery?style=flat-square" alt="License: GPL-3.0"></a>
+<a href="https://swarlex.github.io/SwarlexBattery/"><img src="https://img.shields.io/badge/website-14%20languages-3fd16a?style=flat-square" alt="Website"></a>
+
+</div>
 
 <p align="center">
-  <a href="https://github.com/swarlex/SwarlexBattery/releases/latest/download/SwarlexBattery-Setup.exe"><b>⬇ Download SwarlexBattery-Setup.exe</b></a>
-  <br>
-  <sub>Installs per user · no administrator rights · updates itself</sub>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/taskbar-light.svg">
+    <img src="docs/readme/taskbar-dark.svg" width="640" alt="The tray icon: the left half of the ring is the mouse, the right half the headset; its tooltip shows both levels and the time left">
+  </picture>
 </p>
 
 <p align="center">
@@ -19,31 +32,22 @@
   <a href="docs/CHANGELOG.md">Changelog</a> · <a href="#license">License</a>
 </p>
 
----
-
-The battery of your wireless **mouse, keyboard and headset** next to the clock, without vendor
-software running in the background. One small icon: the left half of the ring is the mouse, the
-right half the headset. Left click for details, right click for the menu and *Preferences*. In the panel,
-left-click a device for its battery history (24 hours or 7 days); right-click it to rename it, give it another icon
-or hide it.
+## Features
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/panel-3-light.png">
-    <img src="docs/images/panel-3-dark.png" width="320" alt="The panel: a mouse, AirPods with each earbud, and a headset with the time left">
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/states-light.svg">
+    <img src="docs/readme/states-dark.svg" width="640" alt="A mouse at 100 %, a charging keyboard at 65 %, a headset at 25 % and a controller at 10 %">
   </picture>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/menu-preferences-light.png">
-    <img src="docs/images/menu-preferences-dark.png" width="608" alt="The right-click menu with Preferences beside it">
-  </picture>
-</p>
-
-<p align="center">
-  <img src="docs/images/tray-states4.png" width="800" alt="Tray icon: normal, charging, low battery, asleep, headset only, PS5 / PS4 / Xbox controllers; on dark and light taskbars">
-</p>
+- **Read the ring.** It fills with the level. With *Coloured icon* on, it turns orange 10 points above your alert level and red
+  at it; green with a lightning bolt while charging; dimmed while the device sleeps. One icon for two devices (the left half
+  is the first, the right half the second), or one icon per device.
+- **Read the device directly**, over its 2.4 GHz receiver, its cable or Bluetooth. You can close Synapse, G HUB, iCUE and
+  web drivers.
+- **Left click for details:** every device with its level, the time left, and its battery history over 24 hours or 7 days.
+  Drag a device up or down to change the order.
 
 - **Honest numbers:** a level is shown only when the device itself answered; levels are never made up. The
   time left is an estimate from how fast each device drains now, and says "about".
@@ -52,6 +56,26 @@ or hide it.
   charged, and optionally at 80 % to spare the battery.
 - **Updates itself** from this page when you click *Update* (SHA-256 checked).
 - **Light and dark** like your taskbar; **14 languages** (English, Turkish, German, Spanish, Italian, French, Portuguese, Polish, Russian, Ukrainian, Japanese, Kazakh, Simplified and Traditional Chinese); free and open source (GPL-3.0).
+
+## Settings
+
+Double-click a device's tray icon (or right-click > *Settings*) to open it in Settings: give it a name, pick its pictogram,
+hide it, or set its own low battery level. The other pages hold the language, the theme, the tray icon's look, the
+notifications and the updates. Every change applies at once.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme/settings-light.png">
+    <img src="docs/readme/settings-dark.png" width="760" alt="Settings: the Devices page with a headset's name, pictogram, tray visibility and low battery level">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/panel-3-light.png">
+    <img src="docs/images/panel-3-dark.png" width="320" alt="The panel: a mouse, AirPods with each earbud, and a headset with the time left">
+  </picture>
+</p>
 
 ## Install
 
@@ -69,7 +93,7 @@ and keeps your settings; uninstall from **Settings > Apps**.
 <summary>Portable version, silent install</summary>
 
 - **Portable:** `SwarlexBattery.exe` from the release runs without installing; enable *Start with
-  Windows* from its menu. Put an empty `portable.txt` next to it and the settings, log and battery history
+  Windows* in Settings. Put an empty `portable.txt` next to it and the settings, log and battery history
   are kept in a `data` folder beside the exe instead of `%APPDATA%` (e.g. on a USB stick).
 - **Silent install:** `SwarlexBattery-Setup.exe /silent [/dir:<folder>] [/noautostart] [/lang:en|tr|de|es|it]`
 - **Silent uninstall:** `"%LOCALAPPDATA%\Programs\SwarlexBattery\Uninstall.exe" /uninstall /silent`

@@ -20,7 +20,7 @@ namespace SwarlexBattery
 
         readonly Dispatcher ui = Dispatcher.CurrentDispatcher;
         readonly BatteryReader reader = new BatteryReader();
-        TrayIcons tray; Flyout flyout; DispatcherTimer timer;
+        TrayIcons tray; Flyout flyout; Settings settings; DispatcherTimer timer;
         public Snapshot Current;
 
         bool polling; DateTime nextPoll = DateTime.MinValue;
@@ -41,6 +41,10 @@ namespace SwarlexBattery
             tray = new TrayIcons();
             tray.Click += (b, id) => { if (b == MouseButtons.Right) flyout.ToggleMenu(); else flyout.TogglePanel(id); };
             flyout = new Flyout(this);
+            settings = new Settings(this);
+            // a double click on a device's own icon opens it in Settings (the first click has opened the panel)
+            // (the shared icon: the Devices page with the device last shown there, else the first)
+            tray.DoubleClick += id => { flyout.Close(); OpenSettings("devices", id != null && id != "all" ? id : null); };
             // placeholder until the first poll
             tray.Sync(new List<TraySpec> { new TraySpec { Id = "all", Icon = "E83F", State = "off", Dim = true, Tooltip = Strings.T("title") } });
             MigrateWinBar();
@@ -118,6 +122,7 @@ namespace SwarlexBattery
                     TrayRenderer.LightTaskbar = light; tray.Repaint();
                     // (a colour in config.json that cannot be read must not skip the held notifications below)
                     try { flyout.TaskbarTheme(); } catch (Exception e) { Log.Once("theme: " + e.Message); }
+                    try { settings.Refresh(); } catch (Exception e) { Log.Once("settings theme: " + e.Message); }
                 }
                 // notifications held back while a full-screen app was in front: shown once it is gone
                 bool fullscreen = Win.ForegroundIsFullscreen();
@@ -172,7 +177,11 @@ namespace SwarlexBattery
             foreach (var k in notified.Keys.ToList()) if ((now - notified[k]).TotalMinutes > 30) notified.Remove(k);
             LowSound(snap.Notify.Where(n => n.Pct >= 0).ToList(), now);
             if (flyout.Open == "panel") flyout.Refresh(); else flyout.Warm();
+            settings.Refresh();
         }
+
+        // the Settings window, on a page (null: the last one) and for a device on the Devices page
+        public void OpenSettings(string page, string device) { settings.Show(page, device); }
 
         // "Sound with low battery alerts" (off by default), for full-screen games where a notification is not seen:
         // Windows' own Battery Low sound (Battery Critical at 5 % or less), and again every 5 minutes while a device
@@ -201,11 +210,10 @@ namespace SwarlexBattery
             try { Config.SetPath(path, value); } catch (Exception e) { Log.Write("save " + path + ": " + e.Message); }
         }
 
-        // Preferences > Icon colour: automatic -> white -> black
-        public void NextIconColor()
+        // Settings > Tray icons > Icon colour: "auto", "white" or "black"
+        public void SetIconColor(string c)
         {
-            var c = Config.Str("iconColor", "auto");
-            Save("iconColor", c == "auto" ? "white" : c == "white" ? "black" : "auto");
+            Save("iconColor", c);
             if (Current != null) tray.Sync(Current.Icons);
         }
 
@@ -225,16 +233,11 @@ namespace SwarlexBattery
         public static readonly int[] Intervals = { 10, 15, 30, 60, 120, 300 };
         public static readonly int[] LowLevels = { 5, 10, 15, 20, 25, 30, 40, 50 };
 
-        // - / + in Preferences: the next or the previous value of the list
-        public void Step(string path, int[] values, int def, int dir)
+        // a number picked in Settings (the poll interval, the low battery level)
+        public void SetNumber(string path, int value)
         {
-            int cur = (int)Config.Num(path, def), i = Array.IndexOf(values, cur);
-            // a value set by hand that is not in the list: the next one of the list in that direction
-            if (i >= 0) i += dir;
-            else i = dir > 0 ? values.Count(v => v <= cur) : values.Count(v => v < cur) - 1;
-            i = Math.Max(0, Math.Min(values.Length - 1, i));
-            Save(path, values[i]);
-            if (path == "plugins.gadgets.interval") nextPoll = DateTime.Now.AddSeconds(values[i]);
+            Save(path, value);
+            if (path == "plugins.gadgets.interval") nextPoll = DateTime.Now.AddSeconds(value);
             else PollSoon();
         }
 
@@ -467,6 +470,7 @@ namespace SwarlexBattery
                 if (updateManual && !menuOpen) Toast("SwarlexBattery", Strings.T("updUpToDate", Program.AppVersion));
             }
             if (menuOpen) flyout.Refresh();
+            settings.Refresh();   // "Check now" in Settings shows its result there
         }
 
         public void InstallUpdate()
@@ -526,6 +530,7 @@ namespace SwarlexBattery
             stopping = true;
             if (timer != null) timer.Stop();
             if (flyout != null) flyout.Dispose();
+            if (settings != null) settings.Close();
             if (tray != null) tray.Dispose();
         }
     }
