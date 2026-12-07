@@ -31,7 +31,7 @@
   "stTwo": "Dois dispositivos",
   "stTwoText": "Mouse na metade esquerda, headset na direita: duas baterias em um ícone. Arraste os dispositivos no painel para escolher o par.",
   "panelTitle": "Clique para os detalhes, clique direito para o resto.",
-  "panelLead": "O painel lista cada dispositivo; o menu e as Preferências abrem ao lado, no estilo dos menus do Windows 11.",
+  "panelLead": "O painel lista cada dispositivo. Clique duas vezes no ícone da bandeja para as configurações: uma página por tema e cada dispositivo com seu nome, pictograma e nível de alerta.",
   "panel1T": "Histórico",
   "panel1": "Clique em um dispositivo para ver a bateria das últimas 24 horas ou 7 dias, com as cargas marcadas.",
   "panel2T": "Tempo restante",

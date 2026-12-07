@@ -31,7 +31,7 @@
   "stTwo": "Dos dispositivos",
   "stTwoText": "El ratón en la mitad izquierda y los auriculares en la derecha: dos baterías en un icono. Arrastra los dispositivos en el panel para elegir la pareja.",
   "panelTitle": "Haz clic para los detalles, clic derecho para el resto.",
-  "panelLead": "El panel muestra cada dispositivo; el menú y las Preferencias se abren al lado, con el estilo de los menús de Windows 11.",
+  "panelLead": "El panel muestra cada dispositivo. Haz doble clic en el icono de la bandeja para abrir la configuración: una página por tema y cada dispositivo con su nombre, pictograma y nivel de aviso.",
   "panel1T": "Historial",
   "panel1": "Haz clic en un dispositivo para ver su batería de las últimas 24 horas o 7 días, con las cargas marcadas.",
   "panel2T": "Tiempo restante",

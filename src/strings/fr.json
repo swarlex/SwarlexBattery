@@ -31,7 +31,7 @@
   "stTwo": "Deux appareils",
   "stTwoText": "La souris sur la moitié gauche, le casque sur la droite : deux batteries dans une icône. Glissez les appareils dans le panneau pour choisir la paire.",
   "panelTitle": "Clic pour les détails, clic droit pour le reste.",
-  "panelLead": "Le panneau liste chaque appareil ; le menu et les Préférences s'ouvrent à côté, dans le style des menus de Windows 11.",
+  "panelLead": "Le panneau liste chaque appareil. Double-cliquez sur l'icône pour les paramètres : une page par thème, et chaque appareil avec son nom, son pictogramme et son seuil d'alerte.",
   "panel1T": "Historique",
   "panel1": "Cliquez sur un appareil pour sa batterie des dernières 24 heures ou 7 jours, recharges indiquées.",
   "panel2T": "Autonomie restante",

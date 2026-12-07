@@ -31,7 +31,7 @@
   "stTwo": "Zwei Geräte",
   "stTwoText": "Maus auf der linken Hälfte, Headset auf der rechten: zwei Akkus in einem Symbol. Zieh die Geräte im Panel, um das Paar zu wählen.",
   "panelTitle": "Klick für die Details, Rechtsklick für den Rest.",
-  "panelLead": "Das Panel zeigt jedes Gerät; Menü und Einstellungen öffnen daneben, im Stil der Windows-11-Flyouts.",
+  "panelLead": "Der Bereich zeigt jedes Gerät. Ein Doppelklick auf das Tray-Symbol öffnet die Einstellungen: eine Seite pro Thema, und jedes Gerät mit eigenem Namen, Piktogramm und Warnstand.",
   "panel1T": "Verlauf",
   "panel1": "Klick auf ein Gerät für seinen Akku der letzten 24 Stunden oder 7 Tage, mit markierten Ladevorgängen.",
   "panel2T": "Restzeit",

@@ -32,7 +32,7 @@
   "stTwo": "Two devices",
   "stTwoText": "Mouse on the left half, headset on the right: two batteries in one icon. Drag the devices in the panel to pick the pair.",
   "panelTitle": "Click for the details, right-click for the rest.",
-  "panelLead": "The panel lists every device; the menu and Preferences open beside it, styled like Windows 11's own flyouts.",
+  "panelLead": "The panel lists every device. Double-click the tray icon for Settings: one page per topic, and each device with its own name, pictogram and alert level.",
   "panel1T": "History",
   "panel1": "Click a device for its battery over the last 24 hours or 7 days, with the charges marked.",
   "panel2T": "Time left",

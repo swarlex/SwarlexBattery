@@ -31,7 +31,7 @@
   "stTwo": "Due dispositivi",
   "stTwoText": "Mouse a sinistra, cuffie a destra: due batterie in un'icona. Trascina i dispositivi nel pannello per scegliere la coppia.",
   "panelTitle": "Clic per i dettagli, clic destro per il resto.",
-  "panelLead": "Il pannello mostra ogni dispositivo; il menu e le Preferenze si aprono accanto, nello stile dei menu di Windows 11.",
+  "panelLead": "Il pannello mostra ogni dispositivo. Fai doppio clic sull'icona per le impostazioni: una pagina per argomento e ogni dispositivo con nome, pittogramma e livello di avviso propri.",
   "panel1T": "Cronologia",
   "panel1": "Clic su un dispositivo per la sua batteria nelle ultime 24 ore o 7 giorni, con le ricariche segnate.",
   "panel2T": "Tempo rimanente",
