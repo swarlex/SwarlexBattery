@@ -149,7 +149,8 @@ Right-click > *Settings* (or double-click the tray icon) has every setting on si
 level), **Tray icons** (*Separate icon per device*, *Percentage in the icon*, *Coloured icon*, *Thin ring*, *Icon colour*,
 the charging animation, *Keep the icon next to the clock*), **Notifications** (the low battery level, *Quiet while gaming*,
 *Sound with low battery alerts*, *Notify when charged*, *Remind at 80 %*), **Advanced** (*Windows Bluetooth devices*,
-*Estimated time left*, the status file, the opening animation, *Diagnostics*) and **About**. A device can also be renamed,
+*Estimated time left*, the status file, the opening animation) and **About** (*What's new*, *Diagnostics*, the data folder,
+the links). A device can also be renamed,
 given another icon or a low battery level, or hidden by right-clicking it in the panel; hidden devices come back from the
 menu's *Hidden devices* or from Settings. All of it is kept in `%APPDATA%\SwarlexBattery\config.json`, which also takes:
 

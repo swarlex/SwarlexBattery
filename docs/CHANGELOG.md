@@ -2,6 +2,16 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
+## Unreleased
+### Added
+- **Settings, redone:** its own title bar with the logo, a list of pages that folds to its icons, the settings grouped
+  under headings, a highlight that slides to the chosen page, and pages that come in smoothly. Scrolling on past the end
+  of a page fills a small ring and goes on to the next page (or back to the previous one).
+- **What's new** (Settings > About) opens in the window itself, with this version's changes; also there: *Open data
+  folder*, the website, *Report a problem* and *Diagnostics*.
+- **Tray preview** (Settings > Tray icons): the tray icons as they are now, at 80 × 80 pixels, following every change.
+- *Exit SwarlexBattery* at the bottom of Settings > General, and the status file's path under its switch.
+
 ## 2.0.18
 ### Added
 - The tray icon's tooltip shows the estimated time left too ("Mouse: 72% (6 h)"), with *Estimated time left* on;

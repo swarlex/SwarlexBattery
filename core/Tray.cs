@@ -33,7 +33,7 @@ namespace SwarlexBattery
         }
 
         // "Icon colour" (Preferences): follows the taskbar, or always white / black for a see-through taskbar (TranslucentTB)
-        static bool Black { get { var c = Config.Str("iconColor", "auto"); return c == "black" || (c != "white" && LightTaskbar); } }
+        internal static bool Black { get { var c = Config.Str("iconColor", "auto"); return c == "black" || (c != "white" && LightTaskbar); } }
 
         static Color ColorFor(string state, bool charging)
         {
@@ -46,17 +46,21 @@ namespace SwarlexBattery
             return Black ? Color.FromArgb(28, 28, 28) : Color.FromArgb(245, 245, 245);
         }
 
-        public static Icon Get(TraySpec spec)
+        public static Icon Get(TraySpec spec) { return Get(spec, 0); }
+
+        // size > 0: drawn at that size for Settings' preview, not kept (the caller frees it); 0: the tray's size, cached
+        public static Icon Get(TraySpec spec, int size)
         {
+            bool own = size > 0;
             var rings = spec.Rings ?? (spec.Ring.HasValue ? new[] { spec.Ring.Value } : new double[0]);
             bool hasRing = rings.Length > 0;
             var inv = CultureInfo.InvariantCulture;
             bool number = hasRing && !spec.Charging && spec.Percent >= 0 && Config.Bool("iconPercent", false);
-            string key = Size + "|" + Config.Bool("monochrome", true) + "|" + spec.Icon + "|" + string.Join(";", rings.Select(r => r.ToString("0.00", inv))) + "|" + spec.State + "|" + spec.Charging + "|" + spec.Dim + "|" + Black + "|" + Config.Bool("thinRing", false) + "|" + (number ? spec.Percent : -1);
-            Icon cached; if (Cache.TryGetValue(key, out cached)) return cached;
+            string key = (own ? size : Size) + "|" + Config.Bool("monochrome", true) + "|" + spec.Icon + "|" + string.Join(";", rings.Select(r => r.ToString("0.00", inv))) + "|" + spec.State + "|" + spec.Charging + "|" + spec.Dim + "|" + Black + "|" + Config.Bool("thinRing", false) + "|" + (number ? spec.Percent : -1);
+            Icon cached; if (!own && Cache.TryGetValue(key, out cached)) return cached;
 
             // drawn 4x larger, then scaled down: smooth ring and a glyph that is bold enough at 16-24 px
-            int s = Size, k = 4, B = s * k;
+            int s = own ? size : Size, k = 4, B = s * k;
             using (var big = new Bitmap(B, B))
             {
                 using (var g = Graphics.FromImage(big))
@@ -140,7 +144,7 @@ namespace SwarlexBattery
                     IntPtr h = bmp.GetHicon();
                     // a managed copy owns its handle; the GDI one is released right away
                     var icon = (Icon)Icon.FromHandle(h).Clone(); IconUtil.Destroy(h);
-                    Cache[key] = icon;   // trimmed by the tray (TrayIcons.Trim), which knows the icons it shows
+                    if (!own) Cache[key] = icon;   // trimmed by the tray (TrayIcons.Trim), which knows the icons it shows
                     return icon;
                 }
             }

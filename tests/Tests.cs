@@ -43,13 +43,26 @@ namespace SwarlexBatteryTests
         {
             // the defaults only: the user's own config.json is never read
             Program_.Init();
-            foreach (var test in new Action[] { Texts, SetupTexts, Atk, RazerMtk, SteelSeries, NovaElite, CloudIIIS, Centurion, GWolves, Jbl, CorsairNxp, Logitech, Names, Versions, LowBattery, Order, Charged, BluetoothIds, AirPodsAds, HistoryLog, Forecast, NoLevelNote, UserChoices, TrayIcon, Estimate, TimeLeft })
+            foreach (var test in new Action[] { Texts, SetupTexts, Atk, RazerMtk, SteelSeries, NovaElite, CloudIIIS, Centurion, GWolves, Jbl, CorsairNxp, Logitech, Names, Versions, LowBattery, Order, Charged, BluetoothIds, AirPodsAds, HistoryLog, Forecast, NoLevelNote, UserChoices, TrayIcon, Estimate, TimeLeft, WhatsNew })
             {
                 try { test(); }
                 catch (Exception e) { failed++; Console.WriteLine("FAIL: " + test.Method.Name + " threw " + (e.InnerException ?? e).Message); }
             }
             Console.WriteLine("tests: " + passed + " passed, " + failed + " failed");
             return failed == 0 ? 0 : 1;
+        }
+
+        // ------------------------------------------------------------ Settings > About > What's new
+        static void WhatsNew()
+        {
+            string log = string.Join(((char)10).ToString(), new[] { "# Changelog", "", "## Unreleased", "### Added", "- New **thing** with *style* and `code`", "  that goes on", "", "## 2.0.18", "### Added", "- **Thin ring** (Settings > Tray icons): a [finer](http://x) ring.", "### Fixed", "- A fix.", "", "## 2.0.17", "- Old.", "" });
+            var n = SwarlexBattery.Settings.Notes(log, "2.0.18");
+            Equal(4, n.Count, "what's new: this version's headings and points");
+            Equal("Thin ring (Settings > Tray icons): a finer ring.", n[1][1], "what's new: markdown and links read as plain text");
+            Equal("head", n[2][0], "what's new: a second heading");
+            var u = SwarlexBattery.Settings.Notes(log, "9.9.9");
+            Equal("New thing with style and code that goes on", u[1][1], "what's new: an unreleased build shows the newest part, lines joined");
+            Check(SwarlexBattery.Settings.Notes(SwarlexBattery.Resources.Text("changelog.md"), "0").Count > 0, "what's new: the changelog is built in");
         }
 
         // ------------------------------------------------------------ texts

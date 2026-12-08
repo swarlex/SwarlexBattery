@@ -72,7 +72,8 @@ if (-not (Test-Path -LiteralPath $ico)) {
 # ---- settings defaults and texts are embedded; everything else is compiled C#
 $resArgs = @(
     "/resource:`"$(Join-Path $here 'config.default.json')`",config.default.json",
-    "/resource:`"$(Join-Path $here 'core\swarlexbattery-icon.png')`",icon.png")
+    "/resource:`"$(Join-Path $here 'core\swarlexbattery-icon.png')`",icon.png",
+    "/resource:`"$(Join-Path $here 'docs\CHANGELOG.md')`",changelog.md")   # What's new in Settings
 foreach ($l in Get-ChildItem -LiteralPath (Join-Path $here 'lang') -Filter '*.json') { $resArgs += "/resource:`"$($l.FullName)`",lang.$($l.Name)" }
 $sources = foreach ($f in 'App', 'Host', 'Batteries', 'Tray', 'Flyout', 'Settings', 'Updater', 'Native', 'Hid', 'Devices', 'AirPods', 'History') { Join-Path $here "core\$f.cs" }
 $wpf = Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) 'WPF'
