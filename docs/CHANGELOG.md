@@ -2,7 +2,7 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
-## Unreleased
+## 2.0.19
 ### Added
 - **Settings, redone:** its own title bar with the logo, a list of pages that folds to its icons, the settings grouped
   under headings, a highlight that slides to the chosen page, and pages that come in smoothly. Scrolling on past the end
