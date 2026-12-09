@@ -2,7 +2,7 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
-## Unreleased
+## 2.0.20
 ### Added
 - **Charging animation: Pulse** (Settings > Tray icons): the ring stays at its level and glows brighter and dimmer,
   besides *Fill* (the ring filling up again and again) and *Off*.
