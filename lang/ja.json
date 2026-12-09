@@ -198,5 +198,11 @@
   "exitApp": "SwarlexBattery を終了",
   "fullNotes": "リリース ノート全文",
   "gotIt": "OK",
-  "noNotes": "このバージョンのノートはありません。"
+  "noNotes": "このバージョンのノートはありません。",
+  "chargeFill": "塗りつぶし",
+  "chargePulse": "パルス",
+  "chargePulseNote": "リングが現在の残量のまま明るくなったり暗くなったりします",
+  "chargeOffNote": "充電中もリングは動きません",
+  "whatsNewOpt": "更新後に新機能を表示",
+  "whatsNewOptNote": "新しいバージョンの初回起動時に 1 回"
 }

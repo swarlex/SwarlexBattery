@@ -198,5 +198,11 @@
   "exitApp": "Quitter SwarlexBattery",
   "fullNotes": "Notes de version complètes",
   "gotIt": "Compris",
-  "noNotes": "Aucune note pour cette version."
+  "noNotes": "Aucune note pour cette version.",
+  "chargeFill": "Remplissage",
+  "chargePulse": "Pulsation",
+  "chargePulseNote": "l'anneau s'éclaire et s'atténue à son niveau",
+  "chargeOffNote": "l'anneau reste fixe pendant la charge",
+  "whatsNewOpt": "Afficher les nouveautés après une mise à jour",
+  "whatsNewOptNote": "une fois, au premier lancement d'une nouvelle version"
 }

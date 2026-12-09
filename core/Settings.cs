@@ -55,21 +55,28 @@ namespace SwarlexBattery
         bool Animate { get { return Config.Bool("openAnimation", true); } }
 
         // page: one of Pages (null keeps the last one); device: the device for the Devices page
-        public void Show(string page, string device)
+        public void Show(string page, string device) { Show(page, device, true); }
+
+        // focus: false opens it without taking the keyboard from what the user is typing in (What's new at a start)
+        void Show(string page, string device, bool focus)
         {
             if (page != null) this.page = page;
             if (device != null) this.device = device;
             if (win == null) Create();
             Theme(); Render();
+            win.ShowActivated = focus;
             if (!win.IsVisible) win.Show();
             if (win.WindowState == WindowState.Minimized) win.WindowState = WindowState.Normal;
-            win.Activate(); Win.ForceForeground(hwnd);
+            if (focus) { win.Activate(); Win.ForceForeground(hwnd); }
         }
 
         // a new reading, or a change made elsewhere (the panel, the language)
         public void Refresh() { if (IsOpen && !editing && !switching && !(openList != null && openList.IsOpen) && overlay.Children.Count == 0) { Theme(); Render(); } }
 
         public void Close() { if (win != null) win.Close(); }
+
+        // after an update: About, with this version's What's new over it
+        public void ShowWhatsNew() { Show("about", null, false); if (overlay.Children.Count == 0) WhatsNew(); }
 
         // ---------------------------------------------------------------- the window
         void Create()
@@ -88,7 +95,7 @@ namespace SwarlexBattery
             {
                 var f = SystemParameters.WindowResizeBorderThickness;   // (and Windows' padded border, 4 more)
                 root.Margin = win.WindowState == WindowState.Maximized ? new Thickness(f.Left + 4, f.Top + 4, f.Right + 4, f.Bottom + 4) : new Thickness(0);
-                if (maxGlyph != null) maxGlyph.Text = MaxCode();
+                if (maxGlyph != null) maxGlyph.Text = ((char)Convert.ToInt32(MaxCode(), 16)).ToString();
             };
 
             root = new Grid();
@@ -131,9 +138,15 @@ namespace SwarlexBattery
             {
                 navSmall = !navSmall;
                 double to = navSmall ? NavSmall : NavWide;
-                if (Animate) navBox.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(to, TimeSpan.FromMilliseconds(200)) { EasingFunction = new CubicEase() });
-                else { navBox.BeginAnimation(FrameworkElement.WidthProperty, null); navBox.Width = to; }
-                Render();
+                if (!Animate) { navBox.BeginAnimation(FrameworkElement.WidthProperty, null); indicator.BeginAnimation(FrameworkElement.WidthProperty, null); navBox.Width = to; Render(); return; }
+                var d = TimeSpan.FromMilliseconds(200);
+                var a = new DoubleAnimation(to, d) { EasingFunction = new CubicEase() };
+                indicator.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(to - 20, d) { EasingFunction = new CubicEase() });
+                // folding: the names go first, then the list narrows; unfolding: the list widens, then the names come
+                // (never a name cut off halfway)
+                if (navSmall) Render();
+                else a.Completed += (s, e) => { if (win != null && !navSmall) Render(); };
+                navBox.BeginAnimation(FrameworkElement.WidthProperty, a);
             });
             menu.HorizontalAlignment = HorizontalAlignment.Left; menu.Margin = new Thickness(10, 0, 0, 0); menu.Width = 40; menu.Height = 36;
             g.Children.Add(menu);
@@ -364,6 +377,7 @@ namespace SwarlexBattery
                 Section(p, Strings.T("updatesLabel"));
                 p.Children.Add(ToggleCard("E72C", "autoUpdate", "update.check", true, "autoUpdateNote", false));
                 p.Children.Add(ToggleCard("E9F5", "beta", "update.beta", false, "betaNote", false));
+                p.Children.Add(ToggleCard("E946", "whatsNewOpt", "update.whatsNew", true, "whatsNewOptNote", false));
                 string state = host.UpdateBusy == "check" ? Strings.T("checking") : host.Update != null ? Strings.T("update", host.Update.Version)
                              : host.LastResult == "uptodate" ? Strings.T("upToDateRow", Program.AppVersion) : host.LastResult == "error" ? Strings.T("checkFailedRow") : null;
                 UIElement act = host.Update != null ? Button(Strings.T("installNow"), () => host.InstallUpdate(), true)
@@ -435,7 +449,11 @@ namespace SwarlexBattery
             p.Children.Add(Card("E706", Strings.T("iconColorLabel"), Strings.T(ic == "white" || ic == "black" ? "iconColorFixedSub" : "iconColorAutoSub"),
                 Choice(new[] { new[] { "auto", Strings.T("themeAuto") }, new[] { "white", Strings.T("iconWhite") }, new[] { "black", Strings.T("iconBlack") } },
                        ic == "white" || ic == "black" ? ic : "auto", v => { host.SetIconColor(v); Render(); })));
-            p.Children.Add(ToggleCard("E945", "chargeAnim", "chargeAnimation", true, "chargeAnimNote", false));
+            // off, the ring filling up again and again, or the ring pulsing at its level
+            string style = !Config.Bool("chargeAnimation", true) ? "off" : Config.Str("chargeStyle", "fill") == "pulse" ? "pulse" : "fill";
+            p.Children.Add(Card("E945", Strings.T("chargeAnim"), Strings.T(style == "pulse" ? "chargePulseNote" : style == "fill" ? "chargeAnimNote" : "chargeOffNote"),
+                Choice(new[] { new[] { "fill", Strings.T("chargeFill") }, new[] { "pulse", Strings.T("chargePulse") }, new[] { "off", Strings.T("offLabel") } },
+                       style, v => { host.SetChargeStyle(v); Render(); })));
             Section(p, Strings.T("secTaskbar"));
             p.Children.Add(ToggleCard("E718", "pinIcon", "alwaysShowInTray", true, "pinIconNote", false));
         }

@@ -42,6 +42,7 @@ namespace SwarlexBattery
             tray.Click += (b, id) => { if (b == MouseButtons.Right) flyout.ToggleMenu(); else flyout.TogglePanel(id); };
             flyout = new Flyout(this);
             settings = new Settings(this);
+            WhatsNewCheck();
             // a double click on a device's own icon opens it in Settings (the first click has opened the panel)
             // (the shared icon: the Devices page with the device last shown there, else the first)
             tray.DoubleClick += id => { flyout.Close(); OpenSettings("devices", id != null && id != "all" ? id : null); };
@@ -128,7 +129,25 @@ namespace SwarlexBattery
                 bool fullscreen = Win.ForegroundIsFullscreen();
                 if (held.Count > 0 && !(fullscreen && Config.Bool("quietWhileGaming", true))) ShowHeld();
                 tray.Pause(locked || fullscreen);
+                // What's new, once, a little after the first start of a new version - never over a game or a locked screen
+                if (whatsNewDue && !fullscreen && !locked && now >= whatsNewAt)
+                {
+                    whatsNewDue = false;
+                    try { settings.ShowWhatsNew(); Save("whatsNewSeen", Program.AppVersion.ToString()); } catch (Exception e) { Log.Write("what's new: " + e.Message); }
+                }
             }
+        }
+
+        // Settings > General > "Show what's new after an update": the version whose What's new was shown last. Not set yet
+        // (a new install, or the first version with this): set now, so it opens from the next update on.
+        bool whatsNewDue; DateTime whatsNewAt;
+        void WhatsNewCheck()
+        {
+            var seen = Config.Str("whatsNewSeen", ""); var now = Program.AppVersion.ToString();
+            Version was;
+            if (seen == "" || !Version.TryParse(seen, out was)) Save("whatsNewSeen", now);
+            else if (was < Program.AppVersion && Config.Bool("update.whatsNew", true)) { whatsNewDue = true; whatsNewAt = DateTime.Now.AddSeconds(6); }
+            else if (was != Program.AppVersion) Save("whatsNewSeen", now);   // turned off, or an older version installed
         }
 
         // ------------------------------------------------------------ batteries
@@ -210,6 +229,14 @@ namespace SwarlexBattery
             try { Config.SetPath(path, value); } catch (Exception e) { Log.Write("save " + path + ": " + e.Message); }
         }
 
+        // Settings > Tray icons > Charging animation: "fill", "pulse" or "off"
+        public void SetChargeStyle(string v)
+        {
+            Save("chargeAnimation", v != "off");
+            if (v != "off") Save("chargeStyle", v);
+            if (Current != null) tray.Sync(Current.Icons);
+        }
+
         // Settings > Tray icons > Icon colour: "auto", "white" or "black"
         public void SetIconColor(string c)
         {
@@ -222,7 +249,7 @@ namespace SwarlexBattery
         {
             Save(path, !Config.Bool(path, def));
             if (path == "plugins.gadgets.bluetooth") reader.RefreshSlow();
-            if ((path == "iconPercent" || path == "monochrome" || path == "chargeAnimation" || path == "thinRing") && Current != null) tray.Sync(Current.Icons);
+            if ((path == "iconPercent" || path == "monochrome" || path == "thinRing") && Current != null) tray.Sync(Current.Icons);
             // new icons: Explorer registers them a few seconds after they appear, so they are pinned again for a while
             if (path == "plugins.gadgets.combine") { promoteCount = 0; promoteAt = DateTime.Now.AddSeconds(2); }
             if (path == "alwaysShowInTray") try { TrayIcons.SetPromoted(Config.Bool(path, true)); } catch (Exception e) { Log.Write("promote: " + e.Message); }

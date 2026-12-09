@@ -198,5 +198,11 @@
   "exitApp": "退出 SwarlexBattery",
   "fullNotes": "完整发行说明",
   "gotIt": "知道了",
-  "noNotes": "此版本没有说明。"
+  "noNotes": "此版本没有说明。",
+  "chargeFill": "填充",
+  "chargePulse": "脉动",
+  "chargePulseNote": "圆环在当前电量处忽明忽暗",
+  "chargeOffNote": "充电时圆环保持不动",
+  "whatsNewOpt": "更新后显示新功能",
+  "whatsNewOptNote": "在新版本首次启动时显示一次"
 }

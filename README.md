@@ -103,17 +103,18 @@ and keeps your settings; uninstall from **Settings > Apps**.
 
 | Brand | Devices |
 |---|---|
-| **Razer** | BlackShark V2 HyperSpeed / V2 Pro, Barracuda Pro, wireless Razer mice; DeathStalker V2 Pro, BlackWidow HyperSpeed and V3 Pro keyboards |
+| **Razer** | BlackShark V2 HyperSpeed / V2 Pro, BlackShark V3 X HyperSpeed, Kraken V4, Barracuda Pro, wireless Razer mice; DeathStalker V2 Pro, BlackWidow HyperSpeed and V3 Pro keyboards |
 | **Logitech / Astro** | Mice and keyboards on Lightspeed, Unifying and Bolt receivers; G533 / 535 / 633 / 635 / 733 / 933 / 935, G PRO X (2) headsets, G PRO X 2 LIGHTSPEED (Centurion); Astro A50 Gen 5 |
 | **SteelSeries** | Arctis Nova 7 / 7X / 7P / 5 / 3, Arctis 7+, Arctis Nova Pro Wireless, Arctis Nova Elite, GameBuds, Arctis 1 / 7 / 7P / 7X / 9 / Pro Wireless (2019); Aerox 3 / 5 / 9, Rival 3 Wireless |
-| **HyperX** | Cloud II Wireless, Cloud II Core Wireless, Cloud III Wireless, Cloud III S Wireless, Cloud Alpha 2 |
+| **HyperX** | Cloud II Wireless (also the Kingston one), Cloud II Core Wireless, Cloud III Wireless, Cloud III S Wireless, Cloud Alpha 2 |
 | **Corsair** | Void v2 Wireless, Virtuoso Max, HS80 Max; Dark Core RGB Pro SE mouse |
-| **ATK / VXE / Pulsar** | MAD series and mice with the same protocol |
-| **ASUS** | ROG Gladius III, Chakram (X), Keris, Harpe Ace, Spatha X, Pugio II, Strix Impact II Wireless; TUF M4 Wireless and more |
+| **ATK / VXE / Pulsar** | MAD series and mice with the same protocol (also LAMZU Atlantis V2 and IO Aurora) |
+| **Endgame Gear / Ninjutso / NZXT / Glorious** | XM2we; Sora V3; Lift Elite Wireless; Model O / O- / D / D- Wireless |
+| **ASUS** | ROG Gladius III, Chakram (X), Keris, Harpe Ace, Spatha X, Pugio II, Strix Impact II Wireless; TUF M4 Wireless and more; TUF Gaming H3 Wireless headset; ROG Raikiri II controller |
 | **WLmouse / LAMZU / G-Wolves** | Beast X (Max / Mini Pro), Maya X; G-Wolves on the shared 8K receiver (HTS Plus, Lycan, HTXU, Fenrir, HTX Mini, WARG) and the models with a receiver of their own (HSK Pro / Plus / Lite / ACE, HTS, HTX, HTR, HT-S2, Fenrir, VUK, HTM Plus) |
 | **MCHOSE / AM Infinity / AJAZZ** | M7 / L7 / A7 family, G7; AM Infinity 8K; AJAZZ mice on the 2.4G 8K receiver (AJ159 APEX) |
-| **Audeze / JBL** | Maxwell (and Maxwell 2), Quantum 910 Wireless |
-| **Keyboards** | AULA F75 (2.4 GHz), Keychron (Ultra-Link 8K, M5 mouse), Lofree Hyzen; Razer and Logitech wireless keyboards |
+| **Audeze / JBL / Akko** | Maxwell (and Maxwell 2), Quantum 910 Wireless; Akko Verge S9 Ultra |
+| **Keyboards** | AULA F75 (2.4 GHz), Keychron (Ultra-Link 8K, M5 mouse), Lofree Hyzen and Flow Lite84, GANSS GS3075T; Razer and Logitech wireless keyboards |
 | **Darmoshark** | M3 4K on the 4K receiver; M3 V2, M3 8K, M3 Small, N3 PRO, N7 and MotoSpeed X5 on the 8K receiver; M3, M3S, N3 |
 | **Controllers** | PS5 DualSense / Edge, PS4 DualShock 4, Xbox (USB, wireless adapter, Bluetooth), Switch Pro / Joy-Con, 8BitDo, and other pads in Xbox (XInput) mode |
 | **Apple** | AirPods, AirPods Pro, AirPods Max and Beats on Bluetooth (each earbud, in ear or in the case, and the case) |
@@ -192,8 +193,9 @@ Maintainers release with `.\tools\release.ps1 -Notes "..."` (GitHub CLI).
 
 ## Code signing policy
 
-Release files are built from this repository's tagged source with `build.ps1`, the same script the
-[build workflow](.github/workflows/build.yml) runs on every change, so every binary can be traced back to its source.
+Release files are built from this repository's tagged source by GitHub Actions ([build workflow](.github/workflows/build.yml)):
+the tag is built and tested on GitHub's own Windows runner and the release is published with exactly those files, so
+every binary can be traced back to its source.
 The SignPath Foundation, which signs open-source projects for free, asks for a wider following than this young project
 has yet; until then releases are not signed. Each release lists the SHA-256 of its files and links their VirusTotal scans.
 

@@ -1,6 +1,7 @@
 # Builds SwarlexBattery from this repository on GitHub's own Windows runners, so every binary can be traced
 # back to the source it was built from. The artifacts are the files a release ships (the exe, the setup and
-# the exe's SHA-256). The release files are scanned on VirusTotal by virustotal.yml.
+# the exe's SHA-256). A pushed tag vX.Y.Z also publishes the release with exactly these files (tools/release.ps1
+# pushes it), and has them scanned on VirusTotal by virustotal.yml.
 name: Build
 
 on:
@@ -37,3 +38,47 @@ jobs:
             dist/SwarlexBattery-Setup.exe
             dist/SwarlexBattery.exe.sha256
           if-no-files-found: error
+
+  # a tag vX.Y.Z: the release, with the files the build job above made from that tag
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the release
+      actions: write    # start the VirusTotal scan (a release made here does not start other workflows)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: SwarlexBattery-${{ github.ref_name }}
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          v="${TAG#v}"
+          # the tag, VERSION and the changelog must agree
+          [ "$(tr -d '[:space:]' < VERSION)" = "$v" ] || { echo "VERSION is not $v"; exit 1; }
+          tr -d '\r' < docs/CHANGELOG.md | awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' > section.md
+          [ -n "$(tr -d '[:space:]' < section.md)" ] || { echo "docs/CHANGELOG.md has no section for $v"; exit 1; }
+          # an annotated tag whose message says "beta" is a pre-release (tools/release.ps1 -Beta)
+          git fetch -q -f origin "refs/tags/$TAG:refs/tags/$TAG"
+          title="SwarlexBattery $v"; pre=""
+          : > notes.md
+          if git tag -l --format='%(contents)' "$TAG" | grep -qi beta; then
+            title="$title beta"; pre="--prerelease"
+            echo '> [!NOTE]' >> notes.md
+            echo '> **Beta (pre-release).** Offered only to copies with *Get beta versions* turned on. Everyone else gets these changes with the next stable release.' >> notes.md
+            echo >> notes.md
+          fi
+          cat section.md >> notes.md
+          echo >> notes.md
+          echo '---' >> notes.md
+          echo 'Download **SwarlexBattery-Setup.exe** to install, or **SwarlexBattery.exe** to run it without installing. Installed copies update themselves (right-click > *Check for updates*).' >> notes.md
+          gh release create "$TAG" dist/SwarlexBattery-Setup.exe dist/SwarlexBattery.exe dist/SwarlexBattery.exe.sha256 --verify-tag --title "$title" --notes-file notes.md $pre
+          gh workflow run virustotal.yml -f tag="$TAG"
