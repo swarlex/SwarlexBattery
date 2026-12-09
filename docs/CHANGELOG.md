@@ -2,6 +2,23 @@
 
 All notable changes. Downloads: [Releases](https://github.com/swarlex/SwarlexBattery/releases).
 
+## Unreleased
+### Added
+- **Charging animation: Pulse** (Settings > Tray icons): the ring stays at its level and glows brighter and dimmer,
+  besides *Fill* (the ring filling up again and again) and *Off*.
+- **More devices**, with the protocols HaloBattery (MIT) worked out and checked on the hardware: Endgame Gear XM2we,
+  Ninjutso Sora V3, NZXT Lift Elite Wireless, Glorious Model O / O- / D / D- Wireless (mice); Razer Kraken V4, Razer
+  BlackShark V3 X HyperSpeed, HyperX Cloud II Wireless (Kingston), ASUS TUF Gaming H3 Wireless, Akko Verge S9 Ultra
+  (headsets); GANSS GS3075T, Lofree Flow Lite84 (keyboards); ASUS ROG Raikiri II (controller). Not yet tried here on
+  the devices themselves: a report from anyone who has one helps.
+- **What's new after an update:** the first start of a new version opens Settings > About with its What's new, once
+  (never over a full-screen game); it can be turned off in Settings > General.
+
+### Changed
+- Releases are built by GitHub Actions: a pushed tag is built and tested on GitHub's Windows runner and published with
+  exactly those files.
+- Folding the list of pages in Settings no longer cuts the names off halfway.
+
 ## 2.0.19
 ### Added
 - **Settings, redone:** its own title bar with the logo, a list of pages that folds to its icons, the settings grouped

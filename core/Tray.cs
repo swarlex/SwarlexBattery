@@ -56,7 +56,7 @@ namespace SwarlexBattery
             bool hasRing = rings.Length > 0;
             var inv = CultureInfo.InvariantCulture;
             bool number = hasRing && !spec.Charging && spec.Percent >= 0 && Config.Bool("iconPercent", false);
-            string key = (own ? size : Size) + "|" + Config.Bool("monochrome", true) + "|" + spec.Icon + "|" + string.Join(";", rings.Select(r => r.ToString("0.00", inv))) + "|" + spec.State + "|" + spec.Charging + "|" + spec.Dim + "|" + Black + "|" + Config.Bool("thinRing", false) + "|" + (number ? spec.Percent : -1);
+            string key = (own ? size : Size) + "|" + Config.Bool("monochrome", true) + "|" + spec.Icon + "|" + string.Join(";", rings.Select(r => r.ToString("0.00", inv))) + "|" + spec.State + "|" + spec.Charging + "|" + spec.Dim + "|" + Black + "|" + Config.Bool("thinRing", false) + "|" + (number ? spec.Percent : -1) + "|" + spec.Fade.ToString("0.00", inv);
             Icon cached; if (!own && Cache.TryGetValue(key, out cached)) return cached;
 
             // drawn 4x larger, then scaled down: smooth ring and a glyph that is bold enough at 16-24 px
@@ -74,8 +74,12 @@ namespace SwarlexBattery
                     {
                         float w = B * (Config.Bool("thinRing", false) ? 0.08f : 0.13f), pad = w / 2 + k * 0.4f;
                         var rect = new RectangleF(pad, pad, B - 2 * pad, B - 2 * pad);
+                        // a charging ring dims and brightens with the pulsing animation; the others stay as they are
+                        Func<int, Color> ringColor = i => spec.Fade < 1 && spec.RingCharging != null && i < spec.RingCharging.Length && spec.RingCharging[i]
+                                                          ? Color.FromArgb((int)Math.Round(255 * spec.Fade), main) : main;
                         using (var track = new Pen(Color.FromArgb(77, baseColor), w))
-                        using (var pen = new Pen(main, w))
+                        using (var pen = new Pen(ringColor(0), w))
+                        using (var pen2 = new Pen(ringColor(1), w))
                         {
                             if (rings.Length >= 2)
                             {
@@ -86,7 +90,7 @@ namespace SwarlexBattery
                                     float dir = i == 0 ? 1f : -1f, start = 90 + dir * gap;
                                     g.DrawArc(track, rect, start, dir * span);
                                     double lvl = Math.Max(0, Math.Min(1, rings[i]));
-                                    if (lvl > 0) g.DrawArc(pen, rect, start, (float)(dir * span * lvl));
+                                    if (lvl > 0) g.DrawArc(i == 0 ? pen : pen2, rect, start, (float)(dir * span * lvl));
                                 }
                             }
                             else
@@ -442,8 +446,14 @@ namespace SwarlexBattery
         TraySpec Frame(TraySpec sp)
         {
             if (sp.RingCharging == null || !sp.RingCharging.Any(c => c)) return sp;
-            double t = Math.Min(1.0, frame / 10.0);
             var f = sp.Copy();
+            if (Config.Str("chargeStyle", "fill") == "pulse")
+            {
+                // the ring stays at its level and breathes: bright, dim, bright over the 14 frames (in 5 % steps, cached)
+                f.Fade = Math.Round((0.35 + 0.65 * (0.5 + 0.5 * Math.Cos(2 * Math.PI * frame / Frames))) * 20) / 20;
+                return f;
+            }
+            double t = Math.Min(1.0, frame / 10.0);
             if (f.Rings != null)
                 for (int i = 0; i < f.Rings.Length && i < sp.RingCharging.Length; i++) { if (sp.RingCharging[i]) f.Rings[i] = Fill(f.Rings[i], t); }
             else if (f.Ring.HasValue && sp.RingCharging[0]) f.Ring = Fill(f.Ring.Value, t);

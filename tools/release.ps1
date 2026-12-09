@@ -4,10 +4,12 @@
   One command from local change to GitHub: every installed copy then offers the update.
 
   1. raises VERSION (patch by default, or -Version X.Y.Z)
-  2. builds dist\SwarlexBattery.exe + .sha256
+  2. builds dist\SwarlexBattery.exe + .sha256 here first (a build or a test that fails stops everything)
   3. commits every change on a branch vX.Y.Z, opens a pull request and merges it into main
      (main's history then shows one "Merge pull request #N" per release)
-  4. creates the GitHub release vX.Y.Z with the setup, the exe and its checksum (GitHub CLI "gh", signed in)
+  4. pushes the tag vX.Y.Z on that merge: GitHub Actions (.github/workflows/build.yml) builds it again and
+     publishes the release with its own files, so every download comes from GitHub's build of the tag
+     (GitHub CLI "gh", signed in)
 
   Release channel: small fixes go out with -Beta as a pre-release (offered only to copies with
   "Get beta versions" on); a stable release (no -Beta) collects them and reaches everyone.
@@ -45,11 +47,18 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must be X.Y.Z: $Versi
 if ([version]$Version -le $cur) { throw "The new version ($Version) must be greater than the current one ($cur)" }
 Set-Content -LiteralPath $vf -Value $Version -Encoding ASCII
 
+# the release text is this version's section of docs/CHANGELOG.md: "## Unreleased" becomes "## X.Y.Z" here, and
+# without either nothing goes out (GitHub Actions would stop at the tag, with the code already merged)
+$log = Join-Path $root 'docs\CHANGELOG.md'
+$text = [IO.File]::ReadAllText($log)
+if ($text -notmatch "(?m)^## $([regex]::Escape($Version))\s*$") {
+    if ($text -match '(?m)^## Unreleased\s*$') { [IO.File]::WriteAllText($log, ([regex]'(?m)^## Unreleased(?=\s*$)').Replace($text, "## $Version", 1), (New-Object Text.UTF8Encoding $false)) }
+    else { Set-Content -LiteralPath $vf -Value "$cur" -Encoding ASCII; throw "docs/CHANGELOG.md has no '## Unreleased' or '## $Version' section: nothing was published" }
+}
+
 # 2. build (a failed build stops here: nothing is pushed or published)
 try { & (Join-Path $root 'build.ps1') }
-catch { Set-Content -LiteralPath $vf -Value "$cur" -Encoding ASCII; throw "Build failed, nothing was published: $_" }
-$exe = Join-Path $root 'dist\SwarlexBattery.exe'
-$sha = "$exe.sha256"
+catch { Set-Content -LiteralPath $vf -Value "$cur" -Encoding ASCII; [IO.File]::WriteAllText($log, $text, (New-Object Text.UTF8Encoding $false)); throw "Build failed, nothing was published: $_" }
 
 # 3. commit on a release branch, pull request, merge into main
 $msg = "v$Version`: $Notes"
@@ -72,25 +81,19 @@ git checkout -q main
 git pull -q --ff-only origin main
 git branch -q -D $branch 2>$null
 
-# 4. GitHub release (the tag is created on the pushed commit). The release text is this version's section
-#    of docs/CHANGELOG.md (summary paragraph, then ### Added / ### Fixed / ...); -Notes when there is none.
-$setup = Join-Path $root 'dist\SwarlexBattery-Setup.exe'
-$body = $Notes
-$log = Join-Path $root 'docs\CHANGELOG.md'
-if (Test-Path -LiteralPath $log) {
-    $m = [regex]::Match([IO.File]::ReadAllText($log), "(?ms)^## $([regex]::Escape($Version))\s*\r?\n(.*?)(?=^## |\z)")
-    if ($m.Success -and $m.Groups[1].Value.Trim()) { $body = $m.Groups[1].Value.Trim() }
-}
-$title = "SwarlexBattery $Version"
-if ($Beta) {
-    $title += ' beta'
-    $body = "> [!NOTE]`n> **Beta (pre-release).** Offered only to copies with right-click > *Get beta versions* turned on. Everyone else gets these changes with the next stable release.`n`n" + $body
-}
-$notesFile = Join-Path ([IO.Path]::GetTempPath()) "swarlexbattery-notes-$Version.md"
-[IO.File]::WriteAllText($notesFile, $body +"`n`n---`nDownload **SwarlexBattery-Setup.exe** to install, or **SwarlexBattery.exe** to run it without installing. Installed copies update themselves (right-click > *Check for updates*).", (New-Object Text.UTF8Encoding $false))
-$pre = @(); if ($Beta) { $pre = @('--prerelease') }
-& $gh release create "v$Version" $setup $exe $sha --repo $Repo --target main --title $title --notes-file $notesFile @pre
-Remove-Item -LiteralPath $notesFile -ErrorAction SilentlyContinue
-if ($LASTEXITCODE -ne 0) { throw 'gh release create failed (the code was pushed, the release was not created)' }
-Write-Host "Published: v$Version  https://github.com/$Repo/releases/tag/v$Version"
+# 4. the tag, on the merge just pulled. GitHub Actions builds it and publishes the release: its text is this
+#    version's section of docs/CHANGELOG.md, which must be there (the workflow stops without it). A tag message
+#    with "beta" makes it a pre-release.
+$tagMsg = if ($Beta) { "SwarlexBattery $Version beta" } else { "SwarlexBattery $Version" }
+# on GitHub's main as it is now (the merge), and only when its VERSION is this one
+git fetch -q origin main
+if ($LASTEXITCODE -ne 0) { throw 'git fetch failed (the code was merged, no release was started)' }
+$remoteVersion = (git show origin/main:VERSION | Out-String).Trim()
+if ($remoteVersion -ne $Version) { throw "origin/main has VERSION $remoteVersion, not $($Version): no tag was made" }
+git tag -a "v$Version" -m $tagMsg origin/main
+if ($LASTEXITCODE -ne 0) { throw 'git tag failed (the code was merged, no release was started)' }
+git push -q origin "v$Version"
+if ($LASTEXITCODE -ne 0) { throw 'git push of the tag failed (the code was merged, no release was started)' }
+Write-Host "Tag v$Version pushed: GitHub Actions builds and publishes it in a few minutes."
+Write-Host "  https://github.com/$Repo/actions  ->  https://github.com/$Repo/releases/tag/v$Version"
 Write-Host 'Installed copies see the update within 6 hours (or right away with right-click > Check for updates).'

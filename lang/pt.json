@@ -198,5 +198,11 @@
   "exitApp": "Sair do SwarlexBattery",
   "fullNotes": "Notas completas da versão",
   "gotIt": "Entendi",
-  "noNotes": "Sem notas para esta versão."
+  "noNotes": "Sem notas para esta versão.",
+  "chargeFill": "Preencher",
+  "chargePulse": "Pulsar",
+  "chargePulseNote": "o anel brilha mais e menos no seu nível",
+  "chargeOffNote": "o anel fica parado ao carregar",
+  "whatsNewOpt": "Mostrar as novidades após uma atualização",
+  "whatsNewOptNote": "uma vez, na primeira execução de uma nova versão"
 }

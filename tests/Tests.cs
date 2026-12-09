@@ -43,13 +43,91 @@ namespace SwarlexBatteryTests
         {
             // the defaults only: the user's own config.json is never read
             Program_.Init();
-            foreach (var test in new Action[] { Texts, SetupTexts, Atk, RazerMtk, SteelSeries, NovaElite, CloudIIIS, Centurion, GWolves, Jbl, CorsairNxp, Logitech, Names, Versions, LowBattery, Order, Charged, BluetoothIds, AirPodsAds, HistoryLog, Forecast, NoLevelNote, UserChoices, TrayIcon, Estimate, TimeLeft, WhatsNew })
+            foreach (var test in new Action[] { Texts, SetupTexts, Atk, RazerMtk, SteelSeries, NovaElite, CloudIIIS, Centurion, GWolves, Jbl, CorsairNxp, Logitech, Names, Versions, LowBattery, Order, Charged, BluetoothIds, AirPodsAds, HistoryLog, Forecast, NoLevelNote, UserChoices, TrayIcon, Estimate, TimeLeft, WhatsNew, Pulse, HaloDevices })
             {
                 try { test(); }
                 catch (Exception e) { failed++; Console.WriteLine("FAIL: " + test.Method.Name + " threw " + (e.InnerException ?? e).Message); }
             }
             Console.WriteLine("tests: " + passed + " passed, " + failed + " failed");
             return failed == 0 ? 0 : 1;
+        }
+
+        // ------------------------------------------------------------ devices from HaloBattery's protocols (MoreDevices.cs)
+        static void HaloDevices()
+        {
+            // Endgame Gear XM2we: 17 bytes adding up to 0x55, the answer as input report 0x09
+            var eg = Hid.EndgameFrame(0x04);
+            Equal(0x55, eg.Sum(b => (int)b) & 0xFF, "endgame: the request adds up to 0x55");
+            var egr = new byte[17]; egr[0] = 0x09; egr[1] = 0x04; egr[5] = 2; egr[6] = 90; egr[7] = 1;
+            egr[16] = (byte)((0x55 - egr.Take(16).Sum(b => (int)b)) & 0xFF);
+            var egp = Hid.EndgamePayload(egr, 0x04);
+            Check(egp != null && egp[0] == 90 && egp[1] == 1, "endgame: level 90, charging");
+            egr[6] = 91; Check(Hid.EndgamePayload(egr, 0x04) == null, "endgame: a damaged answer is not read");
+
+            // Akko Verge S9 Ultra: the trailers of the frames captured from Akko's app
+            var ak = Hid.AkkoFrame(0x10); Equal("4B43", ak[62].ToString("X2") + ak[63].ToString("X2"), "akko: link request check");
+            ak = Hid.AkkoFrame(0x12); Equal("7112", ak[62].ToString("X2") + ak[63].ToString("X2"), "akko: battery request check");
+            var akr = new byte[64]; akr[0] = 0x02; akr[1] = 0x10; akr[2] = 0x01; akr[4] = 0x01; var akc = Hid.AkkoCheck(akr, 62); akr[62] = (byte)(akc >> 8); akr[63] = (byte)akc;
+            Equal("71E1", akr[62].ToString("X2") + akr[63].ToString("X2"), "akko: link answer check (captured)");
+            Check(Hid.AkkoReply(akr, 0x10), "akko: the captured answer is taken");
+
+            // ASUS TUF H3: 3904 mV on battery reads 75 % in steps of 25 (Armoury Crate showed 75 %)
+            var h3 = Hex("FF 12 05 FE 0C 04 1F 0B 01 03 05 40 0F 00 00 03 68 10");
+            var h3v = Hid.AsusH3Parse(h3);
+            Check(h3v != null && h3v[0] == 75 && h3v[1] == 0 && h3v[2] == 3904, "asus h3: 3904 mV, 75 %, on battery");
+            h3[9] = 0x05; Check(Hid.AsusH3Parse(h3)[1] == 1, "asus h3: 05 = charging");
+            Check(Hid.AsusH3Parse(Hex("FF FF AA 00 00 00 00 00 00 00 00 00 00")) == null, "asus h3: an error frame is not read");
+
+            // GANSS GS3075T: [25] level, [26] 02 charging, with or without the report id
+            var gs = new byte[32]; gs[0] = 0x55; gs[1] = 0x10; gs[25] = 64; gs[26] = 0x02;
+            var gsv = Hid.GanssParse(gs); Check(gsv != null && gsv[0] == 64 && gsv[1] == 1, "ganss: 64 %, charging");
+            var gs2 = new byte[33]; Array.Copy(gs, 0, gs2, 1, 32); gs2[27] = 0x00;
+            gsv = Hid.GanssParse(gs2); Check(gsv != null && gsv[0] == 64 && gsv[1] == 0, "ganss: with the report id, on battery");
+
+            // Ninjutso Sora V3: the value at [8]
+            Equal(77, Hid.NinjutsoValue(Hex("06 12 00 00 01 00 01 00 4D 00 00 00 00 00 00 00"), 0x12), "ninjutso: battery 77");
+            Equal(-1, Hid.NinjutsoValue(Hex("06 11 00 00 01 00 01 00 01"), 0x12), "ninjutso: another command's answer is not taken");
+
+            // NZXT Lift Elite: level little-endian at [17..18], bit 0 of [22] on the cable
+            var nz = new byte[64]; nz[0] = 0x4E; nz[1] = 0x02; nz[2] = 0x97; nz[17] = 58; nz[22] = 0x01;
+            var nzv = Hid.NzxtParse(nz); Check(nzv != null && nzv[0] == 58 && nzv[1] == 1, "nzxt: 58 %, on the cable");
+            nz[1] = 0xE5; Check(Hid.NzxtParse(nz) == null, "nzxt: an acknowledgement is skipped");
+
+            // Razer Kraken V4: XOR over [0..61]; an answer echoing the sequence and the command
+            var kf = Hid.KrakenFrame(0x21, true, 5);
+            byte kx = 0; for (int i = 0; i < 62; i++) kx ^= kf[i];
+            Check(kf[62] == kx && kf[2] == 0x65 && kf[9] == 0x80, "kraken v4: request frame");
+            var kr = new byte[64]; kr[0] = 0x02; kr[2] = 0x65; kr[8] = 0x80; kr[9] = 0x80; kr[10] = 0x21; kr[11] = 0x01; kr[12] = 0x01; kr[13] = 81;
+            byte ks = 0; for (int i = 1; i <= 61; i++) ks ^= kr[i]; kr[62] = ks;
+            Equal(81, Hid.KrakenValue(kr, 0x21, true, 5), "kraken v4: level 81");
+            Equal(-1, Hid.KrakenValue(kr, 0x21, true, 6), "kraken v4: another request's answer is not taken");
+
+            // Razer BlackShark V3 X: the check bytes HaloBattery documents (85 battery, 81 charging)
+            Equal(0x85, (int)Hid.BlackSharkV3xFrame(0x80, 64)[62], "blackshark v3 x: battery request check");
+            Equal(0x81, (int)Hid.BlackSharkV3xFrame(0x84, 64)[62], "blackshark v3 x: charging request check");
+            var bs = Hid.BlackSharkV3xFrame(0x80, 64); bs[1] = 0x02; bs[10] = 66;
+            byte bx = 0; for (int i = 3; i <= 60; i++) bx ^= bs[i]; bs[62] = bx;
+            int bv; Check(Hid.BlackSharkV3xAnswer(bs, 0x80, out bv) == 1 && bv == 66, "blackshark v3 x: level 66");
+            bs[1] = 0x01; Check(Hid.BlackSharkV3xAnswer(bs, 0x80, out bv) == 0, "blackshark v3 x: busy = ask again");
+
+            // Glorious: only an awake mouse (A1) gives a level
+            var gl = new byte[65]; gl[1] = 0xA1; gl[6] = 0x83; gl[7] = 1; gl[8] = 45;
+            var glv = Hid.GloriousParse(gl); Check(glv != null && glv[0] == 45 && glv[1] == 1, "glorious: 45 %, charging");
+            gl[1] = 0xA4; Check(Hid.GloriousParse(gl) == null, "glorious: asleep (A4) shows no level");
+
+            // Lofree Flow Lite84: the check bytes of the web driver's frames (CA, C9)
+            Equal(0xCA, (int)Hid.LofreeFlowFrame(0x03)[16], "lofree flow: online request check");
+            Equal(0xC9, (int)Hid.LofreeFlowFrame(0x04)[16], "lofree flow: battery request check");
+        }
+
+        // ------------------------------------------------------------ the pulsing charging animation
+        static void Pulse()
+        {
+            var spec = new TraySpec { Id = "t", Icon = "E962", Ring = 0.5, Charging = true, RingCharging = new[] { true }, State = "ok" };
+            var dim = spec.Copy(); dim.Fade = 0.4;
+            var a = TrayRenderer.Get(spec); var b = TrayRenderer.Get(dim);
+            Check(!ReferenceEquals(a, b), "pulse: a dimmer frame is a picture of its own (not the cached bright one)");
+            using (var own = TrayRenderer.Get(spec, 80)) Check(own != null && own.Width == 80 && !ReferenceEquals(own, TrayRenderer.Get(spec)), "preview: drawn at its own size, apart from the tray's cache");
         }
 
         // ------------------------------------------------------------ Settings > About > What's new

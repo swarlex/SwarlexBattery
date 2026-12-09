@@ -27,7 +27,8 @@ namespace SwarlexBattery
         public static HidInfo[] LastList = new HidInfo[0];   // collections seen by the last scan (for the log)
         static int listChanges = -1; static DateTime listAt;
         static readonly int[] Vendors = { 0x1532, 0x373B, 0x3554, 0x3770, 0x046D, 0x1038, 0x03F0, 0x1B1C, 0x248A, 0x1915, 0x054C, 0x057E, 0x2DC8,
-            0x36A7, 0x373E, 0x33E4, 0x3434, 0x0B05, 0x5253, 0x3837, 0xA8A5, 0x3151, 0x388D, 0x0ECB, 0x3329, 0x0BDA };
+            0x36A7, 0x373E, 0x33E4, 0x3434, 0x0B05, 0x5253, 0x3837, 0xA8A5, 0x3151, 0x388D, 0x0ECB, 0x3329, 0x0BDA,
+            0x3367, 0x36EB, 0x0C45, 0x093A, 0x1E71, 0x0951, 0x258A, 0x05AC };   // (the last ones: MoreDevices.cs)
         public static string[] Others = new string[0];       // unsupported vendors' vendor collections (for the log)
 
         // One pass over every supported device. Safe to call from several threads (serialised).
@@ -60,7 +61,7 @@ namespace SwarlexBattery
                     {
                         switch (grp.Key)
                         {
-                            case 0x1532: ReadRazer(grp.ToList(), outp); break;
+                            case 0x1532: Apart(ReadRazer, grp.ToList(), outp); Apart(ReadKrakenV4, grp.ToList(), outp); Apart(ReadBlackSharkV3x, grp.ToList(), outp); break;
                             case 0x373B: case 0x3554: case 0x3770: ReadAtk(grp.ToList(), outp); break;
                             case 0x046D: ReadLogitech(grp.ToList(), outp); break;
                             case 0x1038: ReadSteelSeries(grp.ToList(), outp); break;
@@ -74,12 +75,20 @@ namespace SwarlexBattery
                             case 0x2DC8: ReadEightBitDo(grp.ToList(), outp); break;
                             case 0x36A7: case 0x373E: case 0x33E4: ReadW83Family(grp.Key, grp.ToList(), outp); break;
                             case 0x3434: ReadKeychron(grp.ToList(), outp); break;
-                            case 0x0B05: ReadAsus(grp.ToList(), outp); break;
+                            case 0x0B05: Apart(ReadAsus, grp.ToList(), outp); Apart(ReadAsusH3, grp.ToList(), outp); Apart(ReadRaikiri, grp.ToList(), outp); break;
                             case 0x5253: case 0x3837: case 0xA8A5: ReadMchose(grp.Key, grp.ToList(), outp); break;
                             case 0x3151: ReadAmInfinity(grp.ToList(), outp); break;
                             case 0x388D: ReadLofree(grp.ToList(), outp); break;
                             case 0x0ECB: ReadJbl(grp.ToList(), outp); break;
                             case 0x3329: ReadAudeze(grp.ToList(), outp); break;
+                            case 0x3367: ReadEndgame(grp.ToList(), outp); break;
+                            case 0x36EB: ReadAkko(grp.ToList(), outp); break;
+                            case 0x0C45: ReadGanss(grp.ToList(), outp); break;
+                            case 0x093A: ReadNinjutso(grp.ToList(), outp); break;
+                            case 0x1E71: ReadNzxt(grp.ToList(), outp); break;
+                            case 0x0951: ReadKingston(grp.ToList(), outp); break;
+                            case 0x258A: ReadGlorious(grp.ToList(), outp); break;
+                            case 0x05AC: ReadLofreeFlow(grp.ToList(), outp); break;
                         }
                     }
                     catch (Exception e) { Trace.Add(string.Format("{0:X4}: {1}", grp.Key, e.Message)); }
@@ -191,6 +200,7 @@ namespace SwarlexBattery
             {
                 var first = g.First();
                 int pid = first.Pid;
+                if (pid == 0x056B || pid == 0x056C || pid == 0x057C || pid == 0x057D) continue;   // Kraken V4, BlackShark V3 X: MoreDevices.cs
                 string name = Clean(first.Product);
                 bool headset = System.Text.RegularExpressions.Regex.IsMatch(name, "(?i)blackshark|kraken|barracuda|nari|headset");
                 bool keyboard = System.Text.RegularExpressions.Regex.IsMatch(name, "(?i)blackwidow|huntsman|ornata|cynosa|deathstalker|keyboard|pro type");

@@ -198,5 +198,11 @@
   "exitApp": "Zamknij SwarlexBattery",
   "fullNotes": "Pełne informacje o wersji",
   "gotIt": "Rozumiem",
-  "noNotes": "Brak informacji o tej wersji."
+  "noNotes": "Brak informacji o tej wersji.",
+  "chargeFill": "Wypełnianie",
+  "chargePulse": "Pulsowanie",
+  "chargePulseNote": "pierścień jaśnieje i przygasa na swoim poziomie",
+  "chargeOffNote": "pierścień stoi w miejscu podczas ładowania",
+  "whatsNewOpt": "Pokaż nowości po aktualizacji",
+  "whatsNewOptNote": "raz, przy pierwszym uruchomieniu nowej wersji"
 }

@@ -198,5 +198,11 @@
   "exitApp": "SwarlexBattery'den çık",
   "fullNotes": "Tüm sürüm notları",
   "gotIt": "Tamam",
-  "noNotes": "Bu sürüm için not yok."
+  "noNotes": "Bu sürüm için not yok.",
+  "chargeFill": "Dolum",
+  "chargePulse": "Nabız",
+  "chargePulseNote": "halka kendi seviyesinde parlayıp söner",
+  "chargeOffNote": "şarj olurken halka sabit kalır",
+  "whatsNewOpt": "Güncellemeden sonra yenilikleri göster",
+  "whatsNewOptNote": "yeni bir sürümün ilk açılışında bir kez"
 }

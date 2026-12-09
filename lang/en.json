@@ -198,5 +198,11 @@
   "exitApp": "Exit SwarlexBattery",
   "fullNotes": "Full release notes",
   "gotIt": "Got it",
-  "noNotes": "No notes for this version."
+  "noNotes": "No notes for this version.",
+  "chargeFill": "Fill",
+  "chargePulse": "Pulse",
+  "chargePulseNote": "the ring glows brighter and dimmer at its level",
+  "chargeOffNote": "the ring stays still while charging",
+  "whatsNewOpt": "Show what's new after an update",
+  "whatsNewOptNote": "once, after the first start of a new version"
 }
